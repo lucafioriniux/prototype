@@ -4,9 +4,10 @@ interface LogoProps {
   className?: string
   showTagline?: boolean
   size?: 'sm' | 'md' | 'lg'
+  tone?: 'auto' | 'light'
 }
 
-export function Logo({ className = '', showTagline = true, size = 'md' }: LogoProps) {
+export function Logo({ className = '', showTagline = true, size = 'md', tone = 'auto' }: LogoProps) {
   const uid = useId().replace(/:/g, '')
   const iconSize = size === 'sm' ? 'w-8 h-8' : size === 'lg' ? 'w-12 h-12' : 'w-10 h-10'
   const wordmarkHeight = size === 'sm' ? 'h-4' : size === 'lg' ? 'h-7' : 'h-5 sm:h-[22px]'
@@ -63,7 +64,7 @@ export function Logo({ className = '', showTagline = true, size = 'md' }: LogoPr
             viewBox="0 0 564 100"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            className={`${wordmarkHeight} w-auto text-zinc-900 dark:text-white`}
+            className={`${wordmarkHeight} w-auto ${tone === 'light' ? 'text-white' : 'text-zinc-900 dark:text-white'}`}
             role="img"
             aria-label="FORMA"
           >

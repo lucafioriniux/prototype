@@ -746,45 +746,29 @@ export function App() {
       <header className="sticky top-0 z-30 bg-[#050507]/85 backdrop-blur-md border-b border-white/[0.06]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           {/* Logo & Identity */}
-          <div className="text-white">
-            <Logo size="md" showTagline={false} />
-          </div>
+          <Logo size="md" showTagline={false} tone="light" />
 
           {/* Center Minimal Navigation */}
-          <nav aria-label="Primary sections" className="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-400">
+          <nav aria-label="Primary sections" className="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-300">
             <a href="#catalog-collections" className="hover:text-white transition">
               Collections
             </a>
             <a href="#why-additive-heading" className="hover:text-white transition">
               Craft
             </a>
-            <button
-              type="button"
-              onClick={() => handleOpenCustomizer(PRODUCTS[0])}
-              className="hover:text-white transition cursor-pointer"
-            >
-              Custom Studio
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsFeedbackOpen(true)}
-              className="hover:text-white transition cursor-pointer"
-            >
-              Request Part
-            </button>
           </nav>
 
           {/* Actions */}
           <div className="flex items-center gap-2">
-            {/* Direct Maker Feedback Trigger (Mobile) */}
+            {/* Direct Maker Feedback Trigger */}
             <button
               type="button"
               onClick={() => setIsFeedbackOpen(true)}
-              className="md:hidden flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/10 text-zinc-300 hover:text-white hover:bg-white/5 text-xs font-medium transition cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/15 text-zinc-200 hover:text-white hover:bg-white/10 text-xs font-semibold transition cursor-pointer"
               title="Send feedback or custom part request directly to Luca"
             >
               <MessageSquare className="w-3.5 h-3.5 text-cyan-400" aria-hidden="true" />
-              <span>Request</span>
+              <span className="hidden sm:inline">Feedback</span>
             </button>
 
             {/* Dark/Light Mode Switcher */}
@@ -863,7 +847,7 @@ export function App() {
                 <div className="space-y-4">
                   <h1
                     id="hero-heading"
-                    className="font-display-serif text-5xl sm:text-6xl lg:text-[4.5rem] font-normal tracking-tight leading-[0.98] text-white"
+                    className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.06] text-white"
                   >
                     Precision parts
                     <span className="block text-zinc-300">built to last</span>
@@ -1431,7 +1415,7 @@ export function App() {
                 <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />
                 Workshop Craft
               </div>
-              <h2 id="why-additive-heading" className="font-display-serif text-4xl sm:text-5xl font-normal tracking-tight text-zinc-900 dark:text-white leading-tight">
+              <h2 id="why-additive-heading" className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-zinc-900 dark:text-white leading-tight">
                 Made by a maker. Not a factory.
               </h2>
               <p className="text-base text-zinc-600 dark:text-zinc-400">
