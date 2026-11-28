@@ -30,7 +30,6 @@ import {
   Star,
   Eye,
   Pencil,
-  ArrowDown,
   MessageSquare,
   Camera,
   ChevronLeft,
@@ -743,61 +742,55 @@ export function App() {
         Skip to main content
       </a>
 
-      {/* Top Banner: Manufacturing Guarantee & Accessibility status */}
-      <div className="bg-zinc-900 text-zinc-300 text-xs py-2 px-4 border-b border-zinc-800 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1.5 text-cyan-400 font-medium">
-            <UserCheck className="w-4 h-4 text-cyan-400" aria-hidden="true" />
-            Independent Solo Workshop • Hand-Calibrated & Inspected
-          </span>
-          <span className="hidden md:inline text-zinc-600">|</span>
-          <span className="hidden md:inline text-zinc-400">
-            Work directly with the maker • Protected batch queue (zero backorders)
-          </span>
-        </div>
-        <div className="flex items-center gap-3">
-          {queueStatus.state === 'paused' ? (
-            <span className="inline-flex items-center gap-1.5 text-rose-400 font-semibold">
-              <span className="w-2 h-2 rounded-full bg-rose-400" aria-hidden="true" />
-              Workshop Queue: Paused for Quality (Reopens Tomorrow)
-            </span>
-          ) : queueStatus.state === 'overflow_24h' ? (
-            <span className="inline-flex items-center gap-1.5 text-amber-400 font-semibold">
-              <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" aria-hidden="true" />
-              Today&apos;s Batch Full • New Orders Enter Tomorrow&apos;s Queue (+24h)
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 text-emerald-400 font-medium">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
-              Workshop Queue: Open ({queueStatus.batch1Count}/{queueStatus.batch1Cap} Today • 48h Dispatch)
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Main Header */}
-      <header className="sticky top-0 z-30 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+      {/* Main Header (Resend-inspired minimal obsidian nav) */}
+      <header className="sticky top-0 z-30 bg-[#050507]/85 backdrop-blur-md border-b border-white/[0.06]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           {/* Logo & Identity */}
-          <Logo size="md" />
+          <div className="text-white">
+            <Logo size="md" showTagline={false} />
+          </div>
 
-          {/* Search, Theme, Cart Actions */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            {/* Direct Maker Feedback Trigger */}
+          {/* Center Minimal Navigation */}
+          <nav aria-label="Primary sections" className="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-400">
+            <a href="#catalog-collections" className="hover:text-white transition">
+              Collections
+            </a>
+            <a href="#why-additive-heading" className="hover:text-white transition">
+              Craft
+            </a>
+            <button
+              type="button"
+              onClick={() => handleOpenCustomizer(PRODUCTS[0])}
+              className="hover:text-white transition cursor-pointer"
+            >
+              Custom Studio
+            </button>
             <button
               type="button"
               onClick={() => setIsFeedbackOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+              className="hover:text-white transition cursor-pointer"
+            >
+              Request Part
+            </button>
+          </nav>
+
+          {/* Actions */}
+          <div className="flex items-center gap-2">
+            {/* Direct Maker Feedback Trigger (Mobile) */}
+            <button
+              type="button"
+              onClick={() => setIsFeedbackOpen(true)}
+              className="md:hidden flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/10 text-zinc-300 hover:text-white hover:bg-white/5 text-xs font-medium transition cursor-pointer"
               title="Send feedback or custom part request directly to Luca"
             >
-              <MessageSquare className="w-3.5 h-3.5 text-cyan-500" aria-hidden="true" />
-              <span className="hidden sm:inline">Feedback</span>
+              <MessageSquare className="w-3.5 h-3.5 text-cyan-400" aria-hidden="true" />
+              <span>Request</span>
             </button>
 
             {/* Dark/Light Mode Switcher */}
             <button
               onClick={() => setDarkMode(!darkMode)}
-              className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 transition"
+              className="p-2 rounded-full border border-white/10 text-zinc-400 hover:text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 transition cursor-pointer"
               aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
             >
               {darkMode ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
@@ -806,12 +799,12 @@ export function App() {
             {/* Cart Trigger */}
             <button
               onClick={() => setIsCartOpen(true)}
-              className="relative flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-zinc-100 font-semibold text-sm shadow-md transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2"
+              className="relative flex items-center gap-2 px-4 py-1.5 rounded-full bg-white text-zinc-950 hover:bg-zinc-200 font-semibold text-xs sm:text-sm transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
               aria-label={`Open shopping cart with ${cartTotalItems} items`}
             >
-              <ShoppingBag className="w-4 h-4 text-cyan-400 dark:text-cyan-600" aria-hidden="true" />
+              <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Cart</span>
-              <span className="bg-cyan-500 text-zinc-950 text-xs font-extrabold px-2 py-0.5 rounded-full" aria-live="polite">
+              <span className="bg-zinc-900 text-white text-[11px] font-bold px-1.5 py-0.5 rounded-full" aria-live="polite">
                 {cartTotalItems}
               </span>
             </button>
@@ -821,97 +814,109 @@ export function App() {
 
       {/* Main Content Landmark */}
       <main id="main-content" className="flex-1 w-full">
-        {/* 3D Metal Print Plate Zone Behind Hero */}
-        <div
-          className="w-full relative overflow-hidden py-6 sm:py-10 border-b border-zinc-700/70 shadow-inner"
-          style={{
-            backgroundColor: '#161920',
-            backgroundImage: [
-              'radial-gradient(ellipse at 50% 0%, rgba(34, 211, 238, 0.12), transparent 65%)',
-              'repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0px, rgba(255, 255, 255, 0.018) 1px, transparent 1px, transparent 3px)',
-              'linear-gradient(to right, rgba(34, 211, 238, 0.09) 1px, transparent 1px)',
-              'linear-gradient(to bottom, rgba(34, 211, 238, 0.09) 1px, transparent 1px)',
-              'linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px)',
-              'linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px)',
-              'linear-gradient(135deg, #1b1f27 0%, #242934 28%, #15181f 55%, #222731 82%, #13161c 100%)',
-            ].join(', '),
-            backgroundSize: '100% 100%, 100% 100%, 120px 120px, 120px 120px, 24px 24px, 24px 24px, 100% 100%',
-          }}
+        {/* Resend-Inspired Obsidian Hero with Floating 3D Model */}
+        <section
+          aria-labelledby="hero-heading"
+          className="relative w-full overflow-hidden bg-[#050507] text-white border-b border-white/[0.06]"
         >
-          {/* Subtle Metallic Edge Chamfer & Build-Plate Alignment Ticks */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-zinc-400/30 to-transparent" aria-hidden="true" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent" aria-hidden="true" />
-          <div className="pointer-events-none hidden sm:flex items-center gap-2 absolute bottom-2.5 right-6 text-[10px] font-mono tracking-widest uppercase text-zinc-500/80 select-none" aria-hidden="true">
-            <span className="w-1.5 h-1.5 rounded-full bg-cyan-500/60" />
-            <span>PEI Textured Spring Steel • 256×256 Build Plate</span>
-          </div>
+          {/* Subtle Diagonal Volumetric Light Beams */}
+          <div
+            className="pointer-events-none absolute inset-0 opacity-70"
+            style={{
+              backgroundImage: [
+                'radial-gradient(ellipse 55% 45% at 72% 45%, rgba(255, 255, 255, 0.06), transparent 70%)',
+                'linear-gradient(158deg, transparent 36%, rgba(255, 255, 255, 0.035) 48%, transparent 56%)',
+                'linear-gradient(158deg, transparent 58%, rgba(34, 211, 238, 0.03) 66%, transparent 74%)',
+              ].join(', '),
+            }}
+            aria-hidden="true"
+          />
 
-          {/* Hero Section Container */}
-          <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 relative z-10">
-            {/* Hero Section with Asymmetric 50/50 Split & Interactive 3D Viewport */}
-            <section
-              aria-labelledby="hero-heading"
-              className="relative rounded-3xl bg-zinc-900/95 border border-zinc-700/80 shadow-2xl overflow-hidden text-white backdrop-blur-xs"
-            >
-              {/* Subtle Industrial Background Grid & Radial Glow */}
-              <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#06b6d4_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none" aria-hidden="true" />
-              <div className="absolute top-0 right-1/4 w-96 h-96 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
-              <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
+          <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-20 relative z-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
+              {/* Left Column: Pill Badge, Editorial Serif Headline, Snappy Copy & CTAs */}
+              <div className="lg:col-span-6 space-y-6">
+                {/* Live Batch Status Pill */}
+                <a
+                  href="#catalog-collections"
+                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/12 bg-white/[0.03] hover:bg-white/[0.06] text-xs font-medium text-zinc-300 transition"
+                >
+                  {queueStatus.state === 'paused' ? (
+                    <>
+                      <span className="w-1.5 h-1.5 rounded-full bg-rose-400" aria-hidden="true" />
+                      <span>Workshop queue paused · Reopens tomorrow</span>
+                    </>
+                  ) : queueStatus.state === 'overflow_24h' ? (
+                    <>
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" aria-hidden="true" />
+                      <span>Today&apos;s batch full · Tomorrow&apos;s queue (+24h)</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
+                      <span>Today&apos;s batch open · {queueStatus.batch1Count}/{queueStatus.batch1Cap} slots · 48h dispatch</span>
+                    </>
+                  )}
+                  <ChevronRight className="w-3.5 h-3.5 text-zinc-500" aria-hidden="true" />
+                </a>
 
-              <div className="relative z-10 p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-                {/* Left Column: Brand Headline, Broadened Value Prop & Primary CTAs */}
-                <div className="lg:col-span-6 space-y-6">
-                  <div className="space-y-4">
-                    <h1 id="hero-heading" className="text-3xl sm:text-5xl lg:text-5xl xl:text-6xl font-extrabold tracking-tight leading-[1.08]">
-                      FORMA
-                      <span className="block text-2xl sm:text-3xl lg:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-teal-300 to-cyan-200 mt-2">
-                        Thoughtfully Designed. Precisely Made.
-                      </span>
-                    </h1>
-                    <p className="text-zinc-300 text-base sm:text-lg leading-relaxed">
-                      Functional 3D printed hardware for your daily environment—designed, printed, and hand-inspected in my independent workshop. Explore precision upgrades across <strong>Household</strong>, <strong>Workshop</strong>, <strong>Gaming</strong>, and <strong>Travel</strong>, crafted on-demand in <strong>PLA, PLA+, or 75°C PETG</strong>.
-                    </p>
-                  </div>
-
-                  {/* Primary Hero CTAs */}
-                  <div className="flex flex-wrap items-center gap-3 pt-1">
-                    <a
-                      href="#catalog-collections"
-                      onClick={(e) => {
-                        e.preventDefault()
-                        const target = document.getElementById('catalog-collections')
-                        if (!target) return
-                        const headerOffset = 96
-                        const startY = window.scrollY
-                        const targetY = target.getBoundingClientRect().top + startY - headerOffset
-                        const distance = targetY - startY
-                        const duration = 560
-                        const startTime = performance.now()
-                        const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4)
-                        const step = (now: number) => {
-                          const elapsed = now - startTime
-                          const progress = Math.min(elapsed / duration, 1)
-                          window.scrollTo(0, startY + distance * easeOutQuart(progress))
-                          if (progress < 1) requestAnimationFrame(step)
-                        }
-                        requestAnimationFrame(step)
-                      }}
-                      className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-extrabold text-sm shadow-lg shadow-cyan-500/25 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900"
-                    >
-                      <span>Explore Collections</span>
-                      <ArrowDown className="w-4 h-4" aria-hidden="true" />
-                    </a>
-                  </div>
+                <div className="space-y-4">
+                  <h1
+                    id="hero-heading"
+                    className="font-display-serif text-5xl sm:text-6xl lg:text-[4.5rem] font-normal tracking-tight leading-[0.98] text-white"
+                  >
+                    Precision parts
+                    <span className="block text-zinc-300">built to last</span>
+                  </h1>
+                  <p className="text-zinc-400 text-base sm:text-lg max-w-md leading-relaxed">
+                    Functional 3D-printed mounts, docks, and organizers—hand-inspected to ±0.15mm in PLA, PLA+, and 75°C PETG.
+                  </p>
                 </div>
 
-                {/* Right Column: Interactive 3D Orbitable Model & Slicer Showcase */}
-                <div className="lg:col-span-6">
-                  <Hero3DViewer onQuickCustomize={() => handleOpenCustomizer(PRODUCTS[0])} />
+                {/* Clean CTAs */}
+                <div className="flex flex-wrap items-center gap-5 pt-1">
+                  <a
+                    href="#catalog-collections"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      const target = document.getElementById('catalog-collections')
+                      if (!target) return
+                      const headerOffset = 80
+                      const startY = window.scrollY
+                      const targetY = target.getBoundingClientRect().top + startY - headerOffset
+                      const distance = targetY - startY
+                      const duration = 560
+                      const startTime = performance.now()
+                      const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4)
+                      const step = (now: number) => {
+                        const elapsed = now - startTime
+                        const progress = Math.min(elapsed / duration, 1)
+                        window.scrollTo(0, startY + distance * easeOutQuart(progress))
+                        if (progress < 1) requestAnimationFrame(step)
+                      }
+                      requestAnimationFrame(step)
+                    }}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white border border-white/15 font-medium text-sm shadow-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                  >
+                    <span>Explore parts</span>
+                  </a>
+
+                  <a
+                    href="#why-additive-heading"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-400 hover:text-white transition"
+                  >
+                    <span>How it&apos;s made</span>
+                  </a>
                 </div>
               </div>
-            </section>
+
+              {/* Right Column: Frameless Floating 3D Model */}
+              <div className="lg:col-span-6">
+                <Hero3DViewer onQuickCustomize={() => handleOpenCustomizer(PRODUCTS[0])} />
+              </div>
+            </div>
           </div>
-        </div>
+        </section>
 
         {/* Full-Width 4-Pillar Engineering & Trust Stripe Directly Below Hero */}
         <section
@@ -931,26 +936,26 @@ export function App() {
               <InteractiveTiltCard
                 accent="cyan"
                 icon={<ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />}
-                title="±0.15mm Hand-Fit Check"
-                description="Every piece is physically test-fit on authentic hardware & precision gauges before shipping."
+                title="±0.15mm Fit"
+                description="Test-fit on real hardware before shipping."
               />
               <InteractiveTiltCard
                 accent="fuchsia"
                 icon={<Layers className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />}
                 title="PLA, PLA+ & PETG"
-                description="From cost-efficient home docks to 75°C heat-resistant utility prints."
+                description="From desk docks to 75°C heat-resistant mounts."
               />
               <InteractiveTiltCard
                 accent="violet"
                 icon={<Gauge className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />}
-                title="Protected Order Queue"
-                description="Orders are capped at workshop capacity to prevent massive backorders."
+                title="Capped Queue"
+                description="Limited daily batches. Zero backorders."
               />
               <InteractiveTiltCard
                 accent="amber"
                 icon={<HeartHandshake className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />}
-                title="100% Direct Maker Care"
-                description="No bots, ticket queues, or phone trees. Work directly with the person who built it."
+                title="Direct Maker"
+                description="Talk straight to the person who printed it."
               />
             </div>
           </div>
@@ -1421,129 +1426,129 @@ export function App() {
         <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 pb-8">
           <section aria-labelledby="why-additive-heading" className="space-y-8 py-6">
             {/* Section Header */}
-            <div className="text-center max-w-3xl mx-auto space-y-3">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-500 dark:text-cyan-400 text-xs font-bold tracking-wider uppercase">
+            <div className="text-center max-w-2xl mx-auto space-y-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-500 dark:text-cyan-400 text-xs font-semibold tracking-wider uppercase">
                 <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                Human Craftsmanship • Additive Precision
+                Workshop Craft
               </div>
-              <h2 id="why-additive-heading" className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-zinc-900 dark:text-white leading-tight">
-                Crafted by a Human. Not a Mass Factory.
+              <h2 id="why-additive-heading" className="font-display-serif text-4xl sm:text-5xl font-normal tracking-tight text-zinc-900 dark:text-white leading-tight">
+                Made by a maker. Not a factory.
               </h2>
-              <p className="text-base sm:text-lg text-zinc-600 dark:text-zinc-400 font-medium">
-                Why working directly with an independent solo maker beats faceless injection molders and automated drop-shippers.
+              <p className="text-base text-zinc-600 dark:text-zinc-400">
+                Small-batch precision without mass-molding compromises.
               </p>
             </div>
 
             {/* Compact 2x2 Bento Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {/* Bento 1: Micro-Precision */}
-              <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 sm:p-8 shadow-xs hover:border-cyan-500/50 transition flex flex-col justify-between gap-6">
-                <div className="space-y-3">
+              <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 sm:p-8 shadow-xs hover:border-cyan-500/50 transition flex flex-col justify-between gap-5">
+                <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-4">
                     <span className="text-xs font-bold tracking-widest uppercase text-cyan-500 dark:text-cyan-400">
-                      01 • Micro-Precision
+                      01 · Precision
                     </span>
                     <span className="text-2xl sm:text-3xl font-black tracking-tight text-cyan-500">
                       ±0.15mm
                     </span>
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-black text-zinc-900 dark:text-white tracking-tight">
-                    Hand-Verified Fit. <span className="text-cyan-500 dark:text-cyan-400">Zero Wobble.</span>
+                  <h3 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">
+                    Hand-verified fit. <span className="text-cyan-500 dark:text-cyan-400">Zero wobble.</span>
                   </h3>
                   <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                    Mass molders accept loose ±0.50mm tolerances because retooling costs tens of thousands. Every mount, dock, and organizer is personally sliced, printed, and test-fit against authentic hardware and precision gauges.
+                    Every mount and dock is sliced, printed, and gauge-checked against real hardware.
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                   <span className="px-3 py-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
-                    ✓ Tactile Snap Detents
+                    ✓ Snap Detents
                   </span>
                   <span className="px-3 py-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
-                    ✓ Gauge-Checked Fit
+                    ✓ Gauge-Checked
                   </span>
                 </div>
               </div>
 
               {/* Bento 2: Capacity Protection */}
-              <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 sm:p-8 shadow-xs hover:border-pink-500/50 transition flex flex-col justify-between gap-6">
-                <div className="space-y-3">
+              <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 sm:p-8 shadow-xs hover:border-pink-500/50 transition flex flex-col justify-between gap-5">
+                <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-4">
                     <span className="text-xs font-bold tracking-widest uppercase text-pink-500 dark:text-pink-400">
-                      02 • Capacity Protection
+                      02 · Capacity
                     </span>
                     <span className="text-2xl sm:text-3xl font-black tracking-tight text-pink-500">
-                      48 Hours
+                      48h
                     </span>
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-black text-zinc-900 dark:text-white tracking-tight">
-                    Quality-Capped Queue. <span className="text-pink-500 dark:text-pink-400">Zero Backorders.</span>
+                  <h3 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">
+                    Capped queue. <span className="text-pink-500 dark:text-pink-400">Zero backorders.</span>
                   </h3>
                   <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                    When workshop print capacity is reached, new orders pause automatically so every piece gets full inspection and ships within 48 hours—never stuck in overseas backorder limbo.
+                    Orders pause automatically at capacity so every batch ships within 48 hours.
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                   <span className="px-3 py-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
-                    ✓ Protected 48h Turnaround
+                    ✓ 48h Turnaround
                   </span>
                   <span className="px-3 py-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
-                    ✓ Small-Batch Buffers
+                    ✓ Small Batches
                   </span>
                 </div>
               </div>
 
               {/* Bento 3: Polymer Science */}
-              <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 sm:p-8 shadow-xs hover:border-purple-500/50 transition flex flex-col justify-between gap-6">
-                <div className="space-y-3">
+              <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 sm:p-8 shadow-xs hover:border-purple-500/50 transition flex flex-col justify-between gap-5">
+                <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-4">
                     <span className="text-xs font-bold tracking-widest uppercase text-purple-500 dark:text-purple-400">
-                      03 • Polymer Science
+                      03 · Materials
                     </span>
                     <span className="text-2xl sm:text-3xl font-black tracking-tight text-purple-500">
                       75°C
                     </span>
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-black text-zinc-900 dark:text-white tracking-tight">
-                    Engineered Polymers. <span className="text-purple-500 dark:text-purple-400">Not Brittle Plastic.</span>
+                  <h3 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">
+                    Engineered polymers. <span className="text-purple-500 dark:text-purple-400">Built for load.</span>
                   </h3>
                   <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                    Choose cost-efficient <strong>PLA</strong> for everyday organizers, impact-modified <strong>PLA+</strong> for daily ergonomics, or industrial <strong>PETG</strong> rated to 75°C for hot cars, garages, and heavy tool loads.
+                    PLA for desks, impact-tough PLA+ for daily gear, and 75°C PETG for cars and garages.
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                   <span className="px-3 py-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
-                    ✓ PLA+ • 3x Impact Toughness
+                    ✓ 3x Impact PLA+
                   </span>
                   <span className="px-3 py-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
-                    ✓ PETG • 75°C Heat Resistance
+                    ✓ 75°C PETG
                   </span>
                 </div>
               </div>
 
               {/* Bento 4: Direct Craftsmanship */}
-              <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 sm:p-8 shadow-xs hover:border-emerald-500/50 transition flex flex-col justify-between gap-6">
-                <div className="space-y-3">
+              <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 sm:p-8 shadow-xs hover:border-emerald-500/50 transition flex flex-col justify-between gap-5">
+                <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-4">
                     <span className="text-xs font-bold tracking-widest uppercase text-emerald-500 dark:text-emerald-400">
-                      04 • Direct Craftsmanship
+                      04 · Support
                     </span>
                     <span className="text-2xl sm:text-3xl font-black tracking-tight text-emerald-500">
                       1 : 1
                     </span>
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-black text-zinc-900 dark:text-white tracking-tight">
-                    A Real Human Maker. <span className="text-emerald-500 dark:text-emerald-400">Zero Bots.</span>
+                  <h3 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">
+                    Direct to the maker. <span className="text-emerald-500 dark:text-emerald-400">Zero bots.</span>
                   </h3>
                   <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                    No chatbots, outsourced ticket tiers, or automated phone trees. When you need a custom tolerance tweak or fit check, you talk directly to the person who designed the CAD and boxed your order.
+                    Need a tolerance tweak or custom mount? Message the person who designed and printed it.
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                   <span className="px-3 py-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
-                    ✓ Direct Maker Support
+                    ✓ Direct Support
                   </span>
                   <span className="px-3 py-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
-                    ✓ Personal Accountability
+                    ✓ Custom Tweaks
                   </span>
                 </div>
               </div>
