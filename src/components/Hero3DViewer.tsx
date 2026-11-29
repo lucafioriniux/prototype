@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { Layers, RotateCw, Box, Sparkles } from 'lucide-react'
 
-type HeroModelId = 'dock' | 'hex' | 'coupler'
+type HeroModelId = 'knot' | 'strata' | 'lattice'
 type SlicerMode = 'solid' | 'wireframe'
 
 interface FilamentPreset {
@@ -22,22 +22,25 @@ const HERO_FILAMENTS: FilamentPreset[] = [
 ]
 
 const HERO_MODELS: { id: HeroModelId; label: string; spec: string }[] = [
-  { id: 'dock', label: 'Dual Dock', spec: '±0.15mm Detent' },
-  { id: 'hex', label: 'Hex Grid', spec: 'Modular Snap' },
-  { id: 'coupler', label: 'Stepped Coupler', spec: 'Airtight Taper' },
+  { id: 'knot', label: 'Polymer Knot', spec: 'Continuous Extrusion' },
+  { id: 'strata', label: 'Additive Strata', spec: '0.18mm Layer Loft' },
+  { id: 'lattice', label: 'Lattice Core', spec: 'Structural Infill' },
 ]
 
 function buildModelGeometry(modelId: HeroModelId, material: THREE.Material, edgeMaterial: THREE.LineBasicMaterial): THREE.Group {
   const group = new THREE.Group()
 
-  const addMesh = (geo: THREE.BufferGeometry, pos: [number, number, number] = [0, 0, 0], rot: [number, number, number] = [0, 0, 0]) => {
+  const addMesh = (
+    geo: THREE.BufferGeometry,
+    pos: [number, number, number] = [0, 0, 0],
+    rot: [number, number, number] = [0, 0, 0],
+    edgeThreshold = 24
+  ) => {
     const mesh = new THREE.Mesh(geo, material)
     mesh.position.set(...pos)
     mesh.rotation.set(...rot)
-    mesh.castShadow = true
-    mesh.receiveShadow = true
 
-    const edges = new THREE.EdgesGeometry(geo, 28)
+    const edges = new THREE.EdgesGeometry(geo, edgeThreshold)
     const line = new THREE.LineSegments(edges, edgeMaterial)
     mesh.add(line)
 
@@ -45,78 +48,61 @@ function buildModelGeometry(modelId: HeroModelId, material: THREE.Material, edge
     return mesh
   }
 
-  if (modelId === 'dock') {
-    // Precision Backplate
-    const backplateGeo = new THREE.BoxGeometry(3.2, 1.35, 0.24)
-    addMesh(backplateGeo, [0, 0.72, -0.55])
-
-    // Top & Bottom Chamfered Reinforcing Ribs
-    const ribGeo = new THREE.BoxGeometry(3.2, 0.14, 0.36)
-    addMesh(ribGeo, [0, 1.32, -0.49])
-    addMesh(ribGeo, [0, 0.12, -0.49])
-
-    // Countersunk Screw Bosses
-    const bossGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.28, 24)
-    addMesh(bossGeo, [-1.25, 0.72, -0.53], [Math.PI / 2, 0, 0])
-    addMesh(bossGeo, [1.25, 0.72, -0.53], [Math.PI / 2, 0, 0])
-
-    // Twin Quick-Release Cylindrical Docking Collars
-    const collarGeo = new THREE.CylinderGeometry(0.46, 0.5, 0.62, 32, 1, false)
-    const innerRingGeo = new THREE.TorusGeometry(0.38, 0.06, 12, 32)
-    const armGeo = new THREE.BoxGeometry(0.55, 0.42, 0.75)
-
-    // Left Collar Assembly
-    addMesh(armGeo, [-0.72, 0.68, -0.15])
-    addMesh(collarGeo, [-0.72, 0.68, 0.35], [Math.PI / 2, 0, 0])
-    addMesh(innerRingGeo, [-0.72, 0.68, 0.66])
-
-    // Right Collar Assembly
-    addMesh(armGeo, [0.72, 0.68, -0.15])
-    addMesh(collarGeo, [0.72, 0.68, 0.35], [Math.PI / 2, 0, 0])
-    addMesh(innerRingGeo, [0.72, 0.68, 0.66])
-  } else if (modelId === 'hex') {
-    // Interlocking 3-cell Honeycomb Modular Tray Cluster
-    const hexPositions: [number, number][] = [
-      [0, 0],
-      [-1.12, 0.65],
-      [1.12, 0.65],
-      [0, 1.3],
-    ]
-    hexPositions.forEach(([x, z], idx) => {
-      const outerGeo = new THREE.CylinderGeometry(0.66, 0.62, 0.56 + (idx === 0 ? 0.14 : 0), 6)
-      addMesh(outerGeo, [x, 0.32 + (idx === 0 ? 0.07 : 0), z - 0.65])
-      const rimGeo = new THREE.CylinderGeometry(0.69, 0.69, 0.08, 6)
-      addMesh(rimGeo, [x, 0.58 + (idx === 0 ? 0.14 : 0), z - 0.65])
-    })
-  } else {
-    // Stepped Universal Shop-Vac Coupler
-    const tiers: [number, number, number, number][] = [
-      [0.88, 0.92, 0.55, 0.28],
-      [0.74, 0.78, 0.52, 0.80],
-      [0.60, 0.64, 0.50, 1.30],
-      [0.48, 0.50, 0.45, 1.76],
-    ]
-    tiers.forEach(([rTop, rBot, h, y]) => {
-      const tierGeo = new THREE.CylinderGeometry(rTop, rBot, h, 36)
-      addMesh(tierGeo, [0, y, 0])
-      const collarRing = new THREE.TorusGeometry(rBot + 0.02, 0.035, 10, 36)
-      addMesh(collarRing, [0, y - h / 2 + 0.04, 0], [Math.PI / 2, 0, 0])
-    })
+  const addWireCage = (geo: THREE.BufferGeometry, edgeThreshold = 1) => {
+    const edges = new THREE.EdgesGeometry(geo, edgeThreshold)
+    const line = new THREE.LineSegments(edges, edgeMaterial)
+    group.add(line)
+    geo.dispose()
+    return line
   }
 
-  // Center the group nicely above the build plate
+  if (modelId === 'knot') {
+    // Continuous sculptural polymer trefoil knot + subtle geometric datum cage
+    const knotGeo = new THREE.TorusKnotGeometry(0.86, 0.24, 180, 28, 2, 3)
+    addMesh(knotGeo, [0, 0, 0], [0, 0, 0], 32)
+
+    // Faint outer octahedral precision datum frame
+    addWireCage(new THREE.OctahedronGeometry(1.58, 0), 1)
+  } else if (modelId === 'strata') {
+    // Architectural twisted loft of 14 stacked polymer slices (additive layer study)
+    const layers = 14
+    const sliceHeight = 0.085
+    const gap = 0.055
+    const totalHeight = layers * (sliceHeight + gap)
+    for (let i = 0; i < layers; i++) {
+      const t = i / (layers - 1)
+      const radius = 0.72 + Math.sin(t * Math.PI) * 0.42
+      const y = -totalHeight / 2 + i * (sliceHeight + gap)
+      const twist = i * 0.14
+      const sliceGeo = new THREE.CylinderGeometry(radius, radius * 0.96, sliceHeight, 6)
+      addMesh(sliceGeo, [0, y, 0], [0, twist, 0], 20)
+    }
+  } else {
+    // Interlocking gyroscopic polymer rings + faceted core + geodesic shell
+    const ringGeo1 = new THREE.TorusGeometry(1.02, 0.11, 20, 64)
+    const ringGeo2 = new THREE.TorusGeometry(0.78, 0.095, 20, 56)
+    addMesh(ringGeo1, [0, 0, 0], [Math.PI / 5, 0, 0], 35)
+    addMesh(ringGeo2, [0, 0, 0], [-Math.PI / 4, Math.PI / 3, 0], 35)
+
+    // Faceted octahedral core
+    const coreGeo = new THREE.OctahedronGeometry(0.46, 0)
+    addMesh(coreGeo, [0, 0, 0], [0, Math.PI / 4, 0], 15)
+
+    // Outer icosahedral lattice frame
+    addWireCage(new THREE.IcosahedronGeometry(1.36, 1), 1)
+  }
+
+  // Center the sculpture at the origin so it tumbles cleanly in zero-g space
   const box = new THREE.Box3().setFromObject(group)
   const center = box.getCenter(new THREE.Vector3())
-  group.position.x = -center.x
-  group.position.z = -center.z
-  group.position.y = -box.min.y + 0.04
+  group.position.set(-center.x, -center.y, -center.z)
 
   return group
 }
 
 export function Hero3DViewer({ onQuickCustomize }: { onQuickCustomize?: () => void }) {
   const mountRef = useRef<HTMLDivElement | null>(null)
-  const [activeModel, setActiveModel] = useState<HeroModelId>('dock')
+  const [activeModel, setActiveModel] = useState<HeroModelId>('knot')
   const [activeFilament, setActiveFilament] = useState<FilamentPreset>(HERO_FILAMENTS[0])
   const [slicerMode, setSlicerMode] = useState<SlicerMode>('solid')
   const [isAutoRotate, setIsAutoRotate] = useState(true)
@@ -193,7 +179,7 @@ export function Hero3DViewer({ onQuickCustomize }: { onQuickCustomize?: () => vo
     const height = container.clientHeight || 400
 
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100)
-    camera.position.set(3.4, 2.5, 4.1)
+    camera.position.set(2.9, 1.8, 3.6)
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })
     renderer.setSize(width, height)
@@ -208,7 +194,7 @@ export function Hero3DViewer({ onQuickCustomize }: { onQuickCustomize?: () => vo
     controls.enablePan = false
     controls.maxPolarAngle = Math.PI - 0.1
     controls.minPolarAngle = 0.1
-    controls.target.set(0, 0.72, 0)
+    controls.target.set(0, 0, 0)
 
     // Dramatic Studio Lighting Rig (Resend-inspired dark specular contrast)
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.55)
@@ -264,7 +250,7 @@ export function Hero3DViewer({ onQuickCustomize }: { onQuickCustomize?: () => vo
     edgeMaterialRef.current = edgeMaterial
 
     // Initial 3D Part
-    const initialGroup = buildModelGeometry('dock', material, edgeMaterial)
+    const initialGroup = buildModelGeometry('knot', material, edgeMaterial)
     modelGroupRef.current = initialGroup
     scene.add(initialGroup)
 
@@ -284,11 +270,11 @@ export function Hero3DViewer({ onQuickCustomize }: { onQuickCustomize?: () => vo
           Math.sin(elapsed * 0.23) * 0.22 + Math.cos(elapsed * 0.11) * 0.09
         modelGroupRef.current.rotation.z =
           Math.cos(elapsed * 0.19) * 0.16 + Math.sin(elapsed * 0.09) * 0.07
-        modelGroupRef.current.position.y = 0.04 + Math.sin(elapsed * 0.62) * 0.065
+        modelGroupRef.current.position.y = Math.sin(elapsed * 0.62) * 0.065
         modelGroupRef.current.position.x = Math.cos(elapsed * 0.39) * 0.03
       }
       if (scanPlaneRef.current && scanPlaneRef.current.visible) {
-        scanPlaneRef.current.position.y = 0.75 + Math.sin(elapsed * 2.2) * 0.65
+        scanPlaneRef.current.position.y = Math.sin(elapsed * 2.2) * 0.9
       }
 
       controls.update()
