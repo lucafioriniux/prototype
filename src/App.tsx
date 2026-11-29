@@ -432,6 +432,45 @@ export function App() {
       setCart([])
       // Clean query parameters from URL without reloading
       window.history.replaceState({}, document.title, window.location.pathname)
+
+      // Confirm directly with backend (verifies Stripe session, persists to Supabase, and sends email)
+      if (sessionId && sessionId.startsWith('cs_')) {
+        fetch('/api/confirm-order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sessionId }),
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((confirmed) => {
+            if (confirmed?.ok) {
+              setOrderConfirmed((prev) =>
+                prev
+                  ? {
+                      ...prev,
+                      id: confirmed.orderId || prev.id,
+                      total: confirmed.total ?? prev.total,
+                      shipping: confirmed.shippingCost ?? prev.shipping,
+                      subtotal: confirmed.subtotal ?? prev.subtotal,
+                      payload: {
+                        ...prev.payload,
+                        batch: confirmed.batch || prev.payload?.batch,
+                      },
+                    }
+                  : prev
+              )
+            }
+            return fetch('/api/queue')
+          })
+          .then((r) => (r && r.ok ? r.json() : null))
+          .then((qData) => {
+            if (qData?.configured && Array.isArray(qData.orders)) {
+              setQueueOrders(qData.orders)
+            }
+          })
+          .catch(() => {
+            // Non-blocking fallback
+          })
+      }
     }
   }, [])
 

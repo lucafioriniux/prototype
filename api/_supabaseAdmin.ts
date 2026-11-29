@@ -13,13 +13,15 @@ export async function sendResendEmail(params: {
   to: string
   subject: string
   html: string
-}): Promise<void> {
+}): Promise<{ ok: boolean; error?: string }> {
   const apiKey = process.env.RESEND_API_KEY
-  if (!apiKey || !params.to) return
+  if (!apiKey || !params.to) {
+    return { ok: false, error: !apiKey ? 'Missing RESEND_API_KEY' : 'Missing recipient' }
+  }
 
   const from = process.env.RESEND_FROM_EMAIL || 'Forma Workshop <orders@resend.dev>'
   try {
-    await fetch('https://api.resend.com/emails', {
+    const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -32,7 +34,14 @@ export async function sendResendEmail(params: {
         html: params.html,
       }),
     })
-  } catch (err) {
+    if (!res.ok) {
+      const errText = await res.text()
+      console.error('[Forma Email] Resend API error:', res.status, errText)
+      return { ok: false, error: `Resend ${res.status}: ${errText}` }
+    }
+    return { ok: true }
+  } catch (err: any) {
     console.error('[Forma Email] Resend send error:', err)
+    return { ok: false, error: err?.message || 'Network error' }
   }
 }
