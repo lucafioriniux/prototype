@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { Layers, RotateCw, Box, Sparkles } from 'lucide-react'
 
-type HeroModelId = 'knot' | 'strata' | 'lattice'
+type HeroModelId = 'forma' | 'knot' | 'strata' | 'lattice'
 type SlicerMode = 'solid' | 'wireframe'
 
 interface FilamentPreset {
@@ -22,6 +22,7 @@ const HERO_FILAMENTS: FilamentPreset[] = [
 ]
 
 const HERO_MODELS: { id: HeroModelId; label: string; spec: string }[] = [
+  { id: 'forma', label: 'Forma Mark', spec: 'Interlocking Form' },
   { id: 'knot', label: 'Polymer Knot', spec: 'Continuous Extrusion' },
   { id: 'strata', label: 'Additive Strata', spec: '0.18mm Layer Loft' },
   { id: 'lattice', label: 'Lattice Core', spec: 'Structural Infill' },
@@ -56,7 +57,68 @@ function buildModelGeometry(modelId: HeroModelId, material: THREE.Material, edge
     return line
   }
 
-  if (modelId === 'knot') {
+  if (modelId === 'forma') {
+    // 3D Extrusion of the Forma interlocking geometric emblem from Logo.tsx
+    const s = 0.066
+    const toShape = (pts: [number, number][]) => {
+      const shape = new THREE.Shape()
+      pts.forEach(([x, y], idx) => {
+        const vx = (x - 24) * s
+        const vy = (24 - y) * s
+        if (idx === 0) shape.moveTo(vx, vy)
+        else shape.lineTo(vx, vy)
+      })
+      shape.closePath()
+      return shape
+    }
+
+    // Form Piece: Structural Top & Spine
+    const formShape = toShape([
+      [24, 7.5],
+      [38.5, 15.5],
+      [33, 18.5],
+      [24, 13.5],
+      [14.5, 18.8],
+      [14.5, 36.5],
+      [9.5, 33.8],
+      [9.5, 15.5],
+    ])
+    const formGeo = new THREE.ExtrudeGeometry(formShape, {
+      depth: 0.44,
+      bevelEnabled: true,
+      bevelThickness: 0.045,
+      bevelSize: 0.035,
+      bevelSegments: 3,
+    })
+    addMesh(formGeo, [0, 0, -0.26], [0, 0, 0], 22)
+
+    // Function Piece: Interlocking Cantilever & Base Key (subtle forward relief)
+    const funcShape = toShape([
+      [18, 23.5],
+      [31.5, 16],
+      [37, 19],
+      [23.5, 26.5],
+      [23.5, 32],
+      [35, 25.5],
+      [38.5, 27.5],
+      [38.5, 33.5],
+      [24, 41.5],
+      [18, 38.2],
+    ])
+    const funcGeo = new THREE.ExtrudeGeometry(funcShape, {
+      depth: 0.44,
+      bevelEnabled: true,
+      bevelThickness: 0.045,
+      bevelSize: 0.035,
+      bevelSegments: 3,
+    })
+    addMesh(funcGeo, [0, 0, -0.14], [0, 0, 0], 22)
+
+    // Subtle Isometric Hexagonal Datum Frame
+    const hexFrameGeo = new THREE.CylinderGeometry(1.34, 1.34, 0.78, 6, 1, true)
+    hexFrameGeo.rotateX(Math.PI / 2)
+    addWireCage(hexFrameGeo, 12)
+  } else if (modelId === 'knot') {
     // Continuous sculptural polymer trefoil knot + subtle geometric datum cage
     const knotGeo = new THREE.TorusKnotGeometry(0.86, 0.24, 180, 28, 2, 3)
     addMesh(knotGeo, [0, 0, 0], [0, 0, 0], 32)
@@ -102,7 +164,7 @@ function buildModelGeometry(modelId: HeroModelId, material: THREE.Material, edge
 
 export function Hero3DViewer({ onQuickCustomize }: { onQuickCustomize?: () => void }) {
   const mountRef = useRef<HTMLDivElement | null>(null)
-  const [activeModel, setActiveModel] = useState<HeroModelId>('knot')
+  const [activeModel, setActiveModel] = useState<HeroModelId>('forma')
   const [activeFilament, setActiveFilament] = useState<FilamentPreset>(HERO_FILAMENTS[0])
   const [slicerMode, setSlicerMode] = useState<SlicerMode>('solid')
   const [isAutoRotate, setIsAutoRotate] = useState(true)
@@ -250,7 +312,7 @@ export function Hero3DViewer({ onQuickCustomize }: { onQuickCustomize?: () => vo
     edgeMaterialRef.current = edgeMaterial
 
     // Initial 3D Part
-    const initialGroup = buildModelGeometry('knot', material, edgeMaterial)
+    const initialGroup = buildModelGeometry('forma', material, edgeMaterial)
     modelGroupRef.current = initialGroup
     scene.add(initialGroup)
 
