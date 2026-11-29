@@ -882,11 +882,11 @@ export function App() {
                     id="hero-heading"
                     className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.06] text-white"
                   >
-                    Precision parts
-                    <span className="block text-zinc-300">built to last</span>
+                    Precision prints,
+                    <span className="block text-zinc-300">built to solve</span>
                   </h1>
-                  <p className="text-zinc-400 text-base sm:text-lg max-w-md leading-relaxed">
-                    Functional 3D-printed mounts, docks, and organizers—hand-inspected to ±0.15mm in PLA, PLA+, and 75°C PETG.
+                  <p className="text-zinc-400 text-base sm:text-lg max-w-lg leading-relaxed">
+                    Functional 3D prints solving your everyday household organization, workshop station, gaming, and travel comfort needs.
                   </p>
                 </div>
 
