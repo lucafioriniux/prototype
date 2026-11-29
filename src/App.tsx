@@ -1722,14 +1722,6 @@ export function App() {
               <MessageSquare className="w-3.5 h-3.5 text-cyan-500" aria-hidden="true" />
               Message Luca
             </button>
-            <span aria-hidden="true">•</span>
-            <button
-              onClick={() => setIsAdminView(true)}
-              className="hover:underline flex items-center gap-1 text-cyan-600 dark:text-cyan-400 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded p-1 cursor-pointer"
-            >
-              <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-              Print Queue Admin
-            </button>
           </div>
         </div>
       </footer>

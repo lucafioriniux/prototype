@@ -452,6 +452,20 @@ export function AdminPrintQueue({
                             </>
                           )}
                         </button>
+                        {order.status !== 'fit_checked' && order.status !== 'shipped' && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onUpdateStatus(order.id, 'fit_checked')
+                              handleCopyAddress(order)
+                            }}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-[10px] font-semibold text-cyan-300 cursor-pointer"
+                            title="Mark order as Fit-Checked, notify customer, and copy address for Pirate Ship"
+                          >
+                            <ShieldCheck className="w-3 h-3" aria-hidden="true" />
+                            <span>Fit-Checked &amp; Copy Address</span>
+                          </button>
+                        )}
                       </div>
                     </div>
 
