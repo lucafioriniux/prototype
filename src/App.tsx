@@ -912,7 +912,7 @@ export function App() {
 
               {/* Right Column: Frameless Floating 3D Model */}
               <div className="lg:col-span-6">
-                <Hero3DViewer onQuickCustomize={() => handleOpenCustomizer(PRODUCTS[0])} />
+                <Hero3DViewer />
               </div>
             </div>
           </div>
