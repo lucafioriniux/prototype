@@ -1,4 +1,5 @@
 import { getSupabaseAdmin, sendResendEmail } from './_supabaseAdmin.js'
+import { buildOrderStatusEmail } from './_emailTemplates.js'
 
 export interface FulfillmentResult {
   orderId: string
@@ -129,18 +130,23 @@ export async function fulfillPaidCheckoutSession(
   // Optional Resend Email Notifications (Customer + Maker)
   const customerEmail = session.customer_details?.email
   const makerEmail = process.env.MAKER_NOTIFICATION_EMAIL
-  const siteUrl = (process.env.SITE_URL || 'https://prototype-chi-tawny.vercel.app').replace(/\/+$/, '')
-  const trackingUrl = `${siteUrl}/?track=${encodeURIComponent(orderId)}`
   const slaText =
     assignedBatch === 'batch_2_24h'
       ? "Tomorrow's Batch (+24h dispatch)"
       : 'Today’s Batch (48h dispatch)'
 
   if (customerEmail) {
+    const emailContent = buildOrderStatusEmail({
+      stage: 'queued',
+      orderId,
+      customerName: shipping?.name || session.customer_details?.name,
+      total,
+      batch: assignedBatch,
+    })
     await sendResendEmail({
       to: customerEmail,
-      subject: `Forma Order Confirmed (Queued): ${orderId}`,
-      html: `<p>Hi ${shipping?.name || 'there'},</p><p>Thanks for supporting Forma! Your custom 3D-printed order <strong>${orderId}</strong> ($${total.toFixed(2)}) is now <strong>Queued</strong> in <strong>${slaText}</strong>.</p><p>You'll receive automatic email updates as your parts move through Printing, Fit-Checked, and Shipped.</p><p><a href="${trackingUrl}" style="display:inline-block;padding:10px 18px;background:#06b6d4;color:#09090b;font-weight:700;text-decoration:none;border-radius:8px;">Track Live Order Status →</a></p><p style="font-size:12px;color:#71717a;">Or open: ${trackingUrl}</p><p>— Luca, Forma Additive Workshop</p>`,
+      subject: emailContent.subject,
+      html: emailContent.html,
     })
   }
 

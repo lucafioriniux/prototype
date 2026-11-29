@@ -1,4 +1,5 @@
 import { getSupabaseAdmin, sendResendEmail } from './_supabaseAdmin.js'
+import { buildOrderStatusEmail, type OrderEmailStage } from './_emailTemplates.js'
 
 function mapOrderRow(row: any) {
   return {
@@ -179,49 +180,25 @@ export default async function handler(req: any, res: any) {
       if (error) return res.status(500).json({ error: error.message })
 
       if (updated?.customer_email) {
-        const siteUrl = (process.env.SITE_URL || 'https://prototype-chi-tawny.vercel.app').replace(/\/+$/, '')
-        const trackingUrl = `${siteUrl}/?track=${encodeURIComponent(updated.id)}`
-        const trackBtn = `<p><a href="${trackingUrl}" style="display:inline-block;padding:10px 18px;background:#06b6d4;color:#09090b;font-weight:700;text-decoration:none;border-radius:8px;">View Live Order Status →</a></p><p style="font-size:12px;color:#71717a;">Direct link: ${trackingUrl}</p>`
-
-        const firstName = String(updated.customer_name || 'there').split(' ')[0]
-        const etaNote =
-          typeof updated.bambu_remaining_minutes === 'number' && updated.bambu_remaining_minutes > 0
-            ? `<p><strong>Estimated Bambu Print Time Remaining:</strong> ~${Math.floor(updated.bambu_remaining_minutes / 60)}h ${updated.bambu_remaining_minutes % 60}m (watch the live countdown on your order page).</p>`
-            : ''
-
-        let subject = `Forma Order Update (${updated.id}): ${status}`
-        let bodyHtml = `<p>Hi ${firstName},</p><p>Your Forma order <strong>${updated.id}</strong> status was updated to <strong>${status}</strong>.</p>`
-
-        if (status === 'queued') {
-          subject = `Forma Order ${updated.id} — Queued for Printing`
-          bodyHtml = `<p>Hi ${firstName},</p><p>Your custom 3D-printed order <strong>${updated.id}</strong> is <strong>Queued</strong> and scheduled for production in our workshop.</p>`
-        } else if (status === 'printing') {
-          subject = `Forma Order ${updated.id} — Now Printing!`
-          bodyHtml = `<p>Hi ${firstName},</p><p>Good news! Your custom parts for order <strong>${updated.id}</strong> are now actively <strong>Printing</strong> on our Bambu Lab printer.</p>${etaNote}`
-        } else if (status === 'fit_checked') {
-          subject = `Forma Order ${updated.id} — Passed ±0.15mm Fit-Check!`
-          bodyHtml = `<p>Hi ${firstName},</p><p>Your parts for order <strong>${updated.id}</strong> finished printing and passed our hands-on <strong>±0.15mm Fit-Check</strong> inspection. We're packing them up for dispatch next.</p>`
-        } else if (status === 'shipped') {
-          const cleanTracking = String(updated.tracking_number || '').trim().toUpperCase()
-          const isUps = cleanTracking.startsWith('1Z')
-          const carrierName = isUps ? 'UPS' : 'USPS'
-          const carrierUrl = cleanTracking
-            ? isUps
-              ? `https://www.ups.com/track?tracknum=${encodeURIComponent(cleanTracking)}`
-              : `https://tools.usps.com/go/TrackConfirmAction?tLabels=${encodeURIComponent(cleanTracking)}`
-            : ''
-          subject = `Your Forma Order ${updated.id} Has Shipped!`
-          bodyHtml = `<p>Hi ${firstName},</p><p>Your custom 3D-printed order (<strong>${updated.id}</strong>) has <strong>Shipped</strong> via ${carrierName}.${
-            cleanTracking
-              ? `<br/><br/><strong>${carrierName} Tracking Number:</strong> ${cleanTracking} (<a href="${carrierUrl}">Track on ${carrierName}</a>)`
-              : ''
-          }</p>`
-        }
+        const validStage: OrderEmailStage =
+          status === 'printing' || status === 'fit_checked' || status === 'shipped' ? status : 'queued'
+        const emailContent = buildOrderStatusEmail({
+          stage: validStage,
+          orderId: updated.id,
+          customerName: updated.customer_name,
+          total: Number(updated.total || 0),
+          batch: updated.batch,
+          bambuRemainingMinutes:
+            typeof updated.bambu_remaining_minutes === 'number'
+              ? updated.bambu_remaining_minutes
+              : undefined,
+          trackingNumber: updated.tracking_number || undefined,
+        })
 
         await sendResendEmail({
           to: updated.customer_email,
-          subject,
-          html: `${bodyHtml}${trackBtn}<p>— Luca, Forma Additive Workshop</p>`,
+          subject: emailContent.subject,
+          html: emailContent.html,
         })
       }
 
