@@ -732,6 +732,30 @@ export function App() {
     )
   }
 
+  const smoothScrollToSection = (e: { preventDefault: () => void }, sectionId: string) => {
+    e.preventDefault()
+    const target = document.getElementById(sectionId)
+    if (!target) return
+    const headerOffset = 84
+    const startY = window.scrollY
+    const targetY = target.getBoundingClientRect().top + startY - headerOffset
+    const distance = targetY - startY
+    if (Math.abs(distance) < 2) return
+
+    const duration = Math.min(900, Math.max(620, Math.abs(distance) * 0.45))
+    const startTime = performance.now()
+    const easeInOutQuart = (t: number) =>
+      t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2
+
+    const step = (now: number) => {
+      const elapsed = now - startTime
+      const progress = Math.min(elapsed / duration, 1)
+      window.scrollTo(0, startY + distance * easeInOutQuart(progress))
+      if (progress < 1) requestAnimationFrame(step)
+    }
+    requestAnimationFrame(step)
+  }
+
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200">
       {/* WCAG Skip to Main Content Link */}
@@ -750,10 +774,18 @@ export function App() {
 
           {/* Center Minimal Navigation */}
           <nav aria-label="Primary sections" className="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-300">
-            <a href="#catalog-collections" className="hover:text-white transition">
+            <a
+              href="#catalog-collections"
+              onClick={(e) => smoothScrollToSection(e, 'catalog-collections')}
+              className="hover:text-white transition"
+            >
               Collections
             </a>
-            <a href="#why-additive-heading" className="hover:text-white transition">
+            <a
+              href="#why-additive-heading"
+              onClick={(e) => smoothScrollToSection(e, 'why-additive-heading')}
+              className="hover:text-white transition"
+            >
               Craft
             </a>
           </nav>
@@ -823,6 +855,7 @@ export function App() {
                 {/* Live Batch Status Pill */}
                 <a
                   href="#catalog-collections"
+                  onClick={(e) => smoothScrollToSection(e, 'catalog-collections')}
                   className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/12 bg-white/[0.03] hover:bg-white/[0.06] text-xs font-medium text-zinc-300 transition"
                 >
                   {queueStatus.state === 'paused' ? (
@@ -861,32 +894,15 @@ export function App() {
                 <div className="flex flex-wrap items-center gap-5 pt-1">
                   <a
                     href="#catalog-collections"
-                    onClick={(e) => {
-                      e.preventDefault()
-                      const target = document.getElementById('catalog-collections')
-                      if (!target) return
-                      const headerOffset = 80
-                      const startY = window.scrollY
-                      const targetY = target.getBoundingClientRect().top + startY - headerOffset
-                      const distance = targetY - startY
-                      const duration = 560
-                      const startTime = performance.now()
-                      const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4)
-                      const step = (now: number) => {
-                        const elapsed = now - startTime
-                        const progress = Math.min(elapsed / duration, 1)
-                        window.scrollTo(0, startY + distance * easeOutQuart(progress))
-                        if (progress < 1) requestAnimationFrame(step)
-                      }
-                      requestAnimationFrame(step)
-                    }}
+                    onClick={(e) => smoothScrollToSection(e, 'catalog-collections')}
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white border border-white/15 font-medium text-sm shadow-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
                   >
-                    <span>Explore parts</span>
+                    <span>Explore catalog</span>
                   </a>
 
                   <a
                     href="#why-additive-heading"
+                    onClick={(e) => smoothScrollToSection(e, 'why-additive-heading')}
                     className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-400 hover:text-white transition"
                   >
                     <span>How it&apos;s made</span>
