@@ -65,9 +65,9 @@ export async function initiateCheckout(
         window.location.href = data.url
         return { success: true, url: data.url }
       }
-    } else if (apiRes.status === 409) {
+    } else if (apiRes.status !== 404) {
       const errData = await apiRes.json().catch(() => ({}))
-      return { success: false, error: errData.error || 'Workshop queue is full.' }
+      return { success: false, error: errData.error || `Checkout error (${apiRes.status})` }
     }
   } catch {
     // Fallback to client-side Stripe test mode on static hosts (GitHub Pages)

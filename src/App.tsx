@@ -440,35 +440,58 @@ export function App() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ sessionId }),
         })
-          .then((r) => (r.ok ? r.json() : null))
-          .then((confirmed) => {
-            if (confirmed?.ok) {
-              setOrderConfirmed((prev) =>
-                prev
-                  ? {
-                      ...prev,
-                      id: confirmed.orderId || prev.id,
-                      total: confirmed.total ?? prev.total,
-                      shipping: confirmed.shippingCost ?? prev.shipping,
-                      subtotal: confirmed.subtotal ?? prev.subtotal,
-                      payload: {
-                        ...prev.payload,
-                        batch: confirmed.batch || prev.payload?.batch,
-                      },
-                    }
-                  : prev
-              )
-            }
+          .then(async (r) => {
+            const data = await r.json().catch(() => ({}))
+            return { status: r.status, ok: r.ok, data }
+          })
+          .then((res) => {
+            setOrderConfirmed((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    id: res.data?.orderId || prev.id,
+                    total: res.data?.total ?? prev.total,
+                    shipping: res.data?.shippingCost ?? prev.shipping,
+                    subtotal: res.data?.subtotal ?? prev.subtotal,
+                    payload: {
+                      ...prev.payload,
+                      batch: res.data?.batch || prev.payload?.batch,
+                      backendSync: res.ok
+                        ? {
+                            savedToQueue: true,
+                            alreadyRecorded: Boolean(res.data?.alreadyRecorded),
+                            makerEmail: res.data?.makerEmailResult || 'skipped_or_sent_by_webhook',
+                          }
+                        : {
+                            savedToQueue: false,
+                            httpStatus: res.status,
+                            error: res.data?.error || 'Confirm order failed',
+                          },
+                    },
+                  }
+                : prev
+            )
             return fetch('/api/queue')
           })
           .then((r) => (r && r.ok ? r.json() : null))
           .then((qData) => {
-            if (qData?.configured && Array.isArray(qData.orders)) {
-              setQueueOrders(qData.orders)
+            if (qData?.configured) {
+              if (qData.queueStatus) setRemoteQueueStatus(qData.queueStatus)
+              if (Array.isArray(qData.orders)) setQueueOrders(qData.orders)
             }
           })
-          .catch(() => {
-            // Non-blocking fallback
+          .catch((err) => {
+            setOrderConfirmed((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    payload: {
+                      ...prev.payload,
+                      backendSync: { savedToQueue: false, error: err?.message || 'Network error' },
+                    },
+                  }
+                : prev
+            )
           })
       }
     }
