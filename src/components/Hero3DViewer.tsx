@@ -254,6 +254,85 @@ export function Hero3DViewer({ onQuickCustomize }: { onQuickCustomize?: () => vo
     modelGroupRef.current = initialGroup
     scene.add(initialGroup)
 
+    // Subtle Light-Reactive Atmospheric Dust Motes
+    const dustCount = 140
+    const dustPositions = new Float32Array(dustCount * 3)
+    const dustPhases = new Float32Array(dustCount)
+    const dustSizes = new Float32Array(dustCount)
+
+    for (let i = 0; i < dustCount; i++) {
+      const r = 1.35 + Math.random() * 2.1
+      const theta = Math.random() * Math.PI * 2
+      const phi = Math.acos(2 * Math.random() - 1)
+      dustPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta)
+      dustPositions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta) * 0.85
+      dustPositions[i * 3 + 2] = r * Math.cos(phi)
+      dustPhases[i] = Math.random() * Math.PI * 2
+      dustSizes[i] = 1.4 + Math.random() * 2.2
+    }
+
+    const dustGeo = new THREE.BufferGeometry()
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3))
+    dustGeo.setAttribute('aPhase', new THREE.BufferAttribute(dustPhases, 1))
+    dustGeo.setAttribute('aSize', new THREE.BufferAttribute(dustSizes, 1))
+
+    const dustMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
+        uKeyDir: { value: new THREE.Vector3(4.5, 7, 5).normalize() },
+        uRimDir: { value: new THREE.Vector3(-3, -2, 4).normalize() },
+      },
+      vertexShader: `
+        attribute float aPhase;
+        attribute float aSize;
+        uniform float uTime;
+        uniform float uPixelRatio;
+        uniform vec3 uKeyDir;
+        uniform vec3 uRimDir;
+        varying float vLight;
+        varying float vRim;
+
+        void main() {
+          vec3 pos = position;
+          pos.x += sin(uTime * 0.14 + aPhase) * 0.12;
+          pos.y += cos(uTime * 0.11 + aPhase * 1.3) * 0.14;
+          pos.z += sin(uTime * 0.12 + aPhase * 0.7) * 0.12;
+
+          vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+          gl_Position = projectionMatrix * mvPosition;
+          gl_PointSize = aSize * uPixelRatio * (4.2 / -mvPosition.z);
+
+          vec3 dir = normalize(pos);
+          float keyCatch = max(0.0, dot(dir, uKeyDir));
+          float rimCatch = max(0.0, dot(dir, uRimDir));
+          float shimmer = 0.45 + 0.55 * sin(uTime * 0.45 + aPhase * 2.1);
+
+          vLight = (0.18 + 0.82 * pow(keyCatch, 1.4)) * shimmer;
+          vRim = pow(rimCatch, 2.0) * shimmer;
+        }
+      `,
+      fragmentShader: `
+        varying float vLight;
+        varying float vRim;
+
+        void main() {
+          float dist = length(gl_PointCoord - vec2(0.5));
+          if (dist > 0.5) discard;
+          float soft = smoothstep(0.5, 0.05, dist);
+          vec3 baseCol = mix(vec3(0.88, 0.90, 0.94), vec3(0.42, 0.88, 0.96), clamp(vRim * 0.85, 0.0, 0.65));
+          float alpha = soft * (0.04 + vLight * 0.18 + vRim * 0.10);
+          gl_FragColor = vec4(baseCol, alpha);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    })
+
+    const dustPoints = new THREE.Points(dustGeo, dustMat)
+    scene.add(dustPoints)
+
     // Animation Loop
     let frameId = 0
     const clock = new THREE.Clock()
@@ -262,6 +341,9 @@ export function Hero3DViewer({ onQuickCustomize }: { onQuickCustomize?: () => vo
       frameId = requestAnimationFrame(animate)
       const dt = Math.min(clock.getDelta(), 0.05)
       const elapsed = clock.elapsedTime
+
+      dustMat.uniforms.uTime.value = elapsed
+      dustPoints.rotation.y += dt * 0.012
 
       if (autoRotateRef.current && modelGroupRef.current) {
         // Weightless, ultra-slow multi-axis drift so the model feels suspended in space
@@ -300,6 +382,8 @@ export function Hero3DViewer({ onQuickCustomize }: { onQuickCustomize?: () => vo
       cancelAnimationFrame(frameId)
       resizeObserver.disconnect()
       controls.dispose()
+      dustGeo.dispose()
+      dustMat.dispose()
       scanGeo.dispose()
       scanMat.dispose()
       material.dispose()
