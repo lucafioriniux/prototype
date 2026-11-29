@@ -38,6 +38,7 @@ import {
 import { Hero3DViewer } from './components/Hero3DViewer'
 import { InteractiveTiltCard } from './components/InteractiveTiltCard'
 import { AdminPrintQueue } from './components/AdminPrintQueue'
+import { OrderTrackingPage } from './components/OrderTrackingPage'
 import { DirectFeedbackModal } from './components/DirectFeedbackModal'
 import { PolicyPages, type PolicyPageId } from './components/PolicyPages'
 import type {
@@ -302,6 +303,17 @@ export function App() {
   const [userReviews, setUserReviews] = useState<ProductReview[]>(() => loadUserReviews())
   const [makerFeedback, setMakerFeedback] = useState<MakerFeedback[]>(() => loadMakerFeedback())
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false)
+  const [trackedOrderId, setTrackedOrderId] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null
+    const params = new URLSearchParams(window.location.search)
+    const track = params.get('track')
+    if (track) return track.trim().toUpperCase()
+    const hash = window.location.hash
+    if (hash.startsWith('#/order/')) {
+      return decodeURIComponent(hash.slice('#/order/'.length)).trim().toUpperCase()
+    }
+    return null
+  })
   const [activePolicyPage, setActivePolicyPage] = useState<PolicyPageId | null>(() => {
     if (typeof window === 'undefined') return null
     const h = window.location.hash
@@ -740,6 +752,27 @@ export function App() {
           })
           postAdminQueueAction({ action: 'update_status', orderId, status, trackingNumber }, adminPasscode)
         }}
+        onUpdateBambuTimer={(orderId: string, remainingMinutes: number, progressPercent?: number) => {
+          const etaIso =
+            remainingMinutes > 0 ? new Date(Date.now() + remainingMinutes * 60_000).toISOString() : undefined
+          setQueueOrders((prev) =>
+            prev.map((o) =>
+              o.id === orderId
+                ? {
+                    ...o,
+                    bambuRemainingMinutes: remainingMinutes,
+                    printEtaAt: etaIso,
+                    bambuProgress: progressPercent ?? o.bambuProgress,
+                    bambuUpdatedAt: new Date().toISOString(),
+                  }
+                : o
+            )
+          )
+          postAdminQueueAction(
+            { action: 'update_bambu_timer', orderId, remainingMinutes, progressPercent },
+            adminPasscode
+          )
+        }}
         onToggleManualPause={() => {
           const nextPause = !manualQueuePause
           setManualQueuePause(nextPause)
@@ -770,6 +803,18 @@ export function App() {
           if (window.location.search.includes('admin=1') || window.location.hash === '#/admin') {
             window.history.replaceState({}, document.title, window.location.pathname)
           }
+        }}
+      />
+    )
+  }
+
+  if (trackedOrderId !== null) {
+    return (
+      <OrderTrackingPage
+        initialOrderId={trackedOrderId}
+        onBackToStore={() => {
+          setTrackedOrderId(null)
+          window.history.replaceState({}, document.title, window.location.pathname)
         }}
       />
     )
@@ -2944,12 +2989,28 @@ export function App() {
               </div>
             )}
 
-            <button
-              onClick={() => setOrderConfirmed(null)}
-              className="w-full py-3 rounded-xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 font-bold text-sm shadow-md transition"
-            >
-              Back to Catalog
-            </button>
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  const idToTrack = orderConfirmed.id
+                  setOrderConfirmed(null)
+                  setTrackedOrderId(idToTrack)
+                  const url = new URL(window.location.href)
+                  url.searchParams.set('track', idToTrack)
+                  window.history.replaceState({}, document.title, url.toString())
+                }}
+                className="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-bold text-sm shadow-md transition cursor-pointer"
+              >
+                Track Live Order Status →
+              </button>
+              <button
+                onClick={() => setOrderConfirmed(null)}
+                className="w-full py-3 rounded-xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 font-bold text-sm shadow-md transition cursor-pointer"
+              >
+                Back to Catalog
+              </button>
+            </div>
           </div>
         </div>
       )}

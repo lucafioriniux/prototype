@@ -26,6 +26,7 @@ interface AdminPrintQueueProps {
   feedbackItems: MakerFeedback[]
   onToggleFeedbackStatus: (feedbackId: string) => void
   onUpdateStatus: (orderId: string, status: PrintJobStatus, trackingNumber?: string) => void
+  onUpdateBambuTimer?: (orderId: string, remainingMinutes: number, progressPercent?: number) => void
   onToggleManualPause: () => void
   onSimulateOrder: () => void
   onClearShipped: () => void
@@ -53,6 +54,7 @@ export function AdminPrintQueue({
   feedbackItems,
   onToggleFeedbackStatus,
   onUpdateStatus,
+  onUpdateBambuTimer,
   onToggleManualPause,
   onSimulateOrder,
   onClearShipped,
@@ -60,6 +62,7 @@ export function AdminPrintQueue({
 }: AdminPrintQueueProps) {
   const [activeTab, setActiveTab] = useState<FilterTab>('active')
   const [trackingDrafts, setTrackingDrafts] = useState<Record<string, string>>({})
+  const [bambuMinutesDrafts, setBambuMinutesDrafts] = useState<Record<string, string>>({})
   const [copiedId, setCopiedId] = useState<string | null>(null)
 
   const amsGroups = getAmsFilamentGroups(orders)
@@ -518,6 +521,45 @@ export function AdminPrintQueue({
                         )
                       })}
                     </div>
+
+                    {/* Bambu Live Print Timer (when Printing) */}
+                    {onUpdateBambuTimer && (order.status === 'printing' || order.status === 'queued') && (() => {
+                      const estMins = order.items.reduce(
+                        (s, item) => s + (item.printTimeMinutes || 120) * item.quantity,
+                        0
+                      )
+                      return (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <input
+                            type="number"
+                            min={0}
+                            value={
+                              bambuMinutesDrafts[order.id] ??
+                              (order.bambuRemainingMinutes !== undefined ? String(order.bambuRemainingMinutes) : '')
+                            }
+                            onChange={(e) =>
+                              setBambuMinutesDrafts((prev) => ({ ...prev, [order.id]: e.target.value }))
+                            }
+                            placeholder={`Bambu mins (${estMins}m est)`}
+                            className="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-cyan-500 w-36 font-mono"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const raw = bambuMinutesDrafts[order.id]
+                              const mins = raw !== undefined && raw !== '' ? Number(raw) : estMins
+                              if (!Number.isNaN(mins) && mins >= 0) {
+                                onUpdateBambuTimer(order.id, mins)
+                              }
+                            }}
+                            className="px-2.5 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 text-xs font-bold transition cursor-pointer"
+                            title="Push remaining print time to customer tracking page"
+                          >
+                            Set Bambu ETA
+                          </button>
+                        </div>
+                      )
+                    })()}
 
                     {/* USPS Tracking & Notify */}
                     <div className="flex flex-wrap items-center gap-2">

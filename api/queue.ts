@@ -11,6 +11,11 @@ function mapOrderRow(row: any) {
     batch: row.batch,
     status: row.status,
     trackingNumber: row.tracking_number || undefined,
+    printEtaAt: row.print_eta_at || undefined,
+    bambuRemainingMinutes:
+      typeof row.bambu_remaining_minutes === 'number' ? row.bambu_remaining_minutes : undefined,
+    bambuProgress: typeof row.bambu_progress === 'number' ? row.bambu_progress : undefined,
+    bambuUpdatedAt: row.bambu_updated_at || undefined,
     subtotal: Number(row.subtotal || 0),
     shippingCost: Number(row.shipping_cost || 0),
     total: Number(row.total || 0),
@@ -133,31 +138,111 @@ export default async function handler(req: any, res: any) {
     const { action } = body
 
     if (action === 'update_status') {
-      const { orderId, status, trackingNumber } = body
+      const { orderId, status, trackingNumber, bambuRemainingMinutes, bambuProgress } = body
       const updatePayload: any = { status }
       if (trackingNumber !== undefined) updatePayload.tracking_number = trackingNumber
 
-      const { data: updated, error } = await supabaseAdmin
+      if (typeof bambuRemainingMinutes === 'number' && bambuRemainingMinutes >= 0) {
+        updatePayload.bambu_remaining_minutes = Math.round(bambuRemainingMinutes)
+        updatePayload.print_eta_at = new Date(
+          Date.now() + Math.round(bambuRemainingMinutes) * 60_000
+        ).toISOString()
+        updatePayload.bambu_updated_at = new Date().toISOString()
+      } else if (status !== 'printing') {
+        updatePayload.print_eta_at = null
+      }
+      if (typeof bambuProgress === 'number') {
+        updatePayload.bambu_progress = Math.max(0, Math.min(100, Math.round(bambuProgress)))
+      }
+
+      let { data: updated, error } = await supabaseAdmin
         .from('print_orders')
         .update(updatePayload)
         .eq('id', orderId)
         .select('*')
         .single()
 
+      // Graceful fallback if 002_order_tracking_bambu.sql hasn't been applied yet
+      if (error && error.code === '42703') {
+        const fallbackPayload: any = { status }
+        if (trackingNumber !== undefined) fallbackPayload.tracking_number = trackingNumber
+        const retry = await supabaseAdmin
+          .from('print_orders')
+          .update(fallbackPayload)
+          .eq('id', orderId)
+          .select('*')
+          .single()
+        updated = retry.data
+        error = retry.error
+      }
+
       if (error) return res.status(500).json({ error: error.message })
 
-      if (status === 'shipped' && updated?.customer_email) {
+      if (updated?.customer_email) {
+        const siteUrl = (process.env.SITE_URL || 'https://prototype-chi-tawny.vercel.app').replace(/\/+$/, '')
+        const trackingUrl = `${siteUrl}/?track=${encodeURIComponent(updated.id)}`
+        const trackBtn = `<p><a href="${trackingUrl}" style="display:inline-block;padding:10px 18px;background:#06b6d4;color:#09090b;font-weight:700;text-decoration:none;border-radius:8px;">View Live Order Status →</a></p><p style="font-size:12px;color:#71717a;">Direct link: ${trackingUrl}</p>`
+
+        const firstName = String(updated.customer_name || 'there').split(' ')[0]
+        const etaNote =
+          typeof updated.bambu_remaining_minutes === 'number' && updated.bambu_remaining_minutes > 0
+            ? `<p><strong>Estimated Bambu Print Time Remaining:</strong> ~${Math.floor(updated.bambu_remaining_minutes / 60)}h ${updated.bambu_remaining_minutes % 60}m (watch the live countdown on your order page).</p>`
+            : ''
+
+        let subject = `Forma Order Update (${updated.id}): ${status}`
+        let bodyHtml = `<p>Hi ${firstName},</p><p>Your Forma order <strong>${updated.id}</strong> status was updated to <strong>${status}</strong>.</p>`
+
+        if (status === 'queued') {
+          subject = `Forma Order ${updated.id} — Queued for Printing`
+          bodyHtml = `<p>Hi ${firstName},</p><p>Your custom 3D-printed order <strong>${updated.id}</strong> is <strong>Queued</strong> and scheduled for production in our workshop.</p>`
+        } else if (status === 'printing') {
+          subject = `Forma Order ${updated.id} — Now Printing!`
+          bodyHtml = `<p>Hi ${firstName},</p><p>Good news! Your custom parts for order <strong>${updated.id}</strong> are now actively <strong>Printing</strong> on our Bambu Lab printer.</p>${etaNote}`
+        } else if (status === 'fit_checked') {
+          subject = `Forma Order ${updated.id} — Passed ±0.15mm Fit-Check!`
+          bodyHtml = `<p>Hi ${firstName},</p><p>Your parts for order <strong>${updated.id}</strong> finished printing and passed our hands-on <strong>±0.15mm Fit-Check</strong> inspection. We're packing them up for dispatch next.</p>`
+        } else if (status === 'shipped') {
+          subject = `Your Forma Order ${updated.id} Has Shipped!`
+          bodyHtml = `<p>Hi ${firstName},</p><p>Your custom 3D-printed order (<strong>${updated.id}</strong>) has <strong>Shipped</strong> via USPS Ground Advantage.${
+            updated.tracking_number
+              ? `<br/><br/><strong>USPS Tracking Number:</strong> ${updated.tracking_number}`
+              : ''
+          }</p>`
+        }
+
         await sendResendEmail({
           to: updated.customer_email,
-          subject: `Your Forma Order ${updated.id} Has Shipped!`,
-          html: `<p>Hi ${updated.customer_name},</p><p>Your custom 3D-printed order (<strong>${updated.id}</strong>) passed our ±0.15mm hand-fit inspection and has shipped via USPS Ground Advantage.${
-            updated.tracking_number
-              ? `<br/><br/><strong>Tracking Number:</strong> ${updated.tracking_number}`
-              : ''
-          }</p><p>— Luca, Forma Additive Workshop</p>`,
+          subject,
+          html: `${bodyHtml}${trackBtn}<p>— Luca, Forma Additive Workshop</p>`,
         })
       }
 
+      return res.status(200).json({ ok: true, order: mapOrderRow(updated) })
+    }
+
+    if (action === 'update_bambu_timer') {
+      const { orderId, remainingMinutes, progressPercent } = body
+      if (!orderId || typeof remainingMinutes !== 'number' || remainingMinutes < 0) {
+        return res.status(400).json({ error: 'orderId and non-negative remainingMinutes are required' })
+      }
+      const mins = Math.round(remainingMinutes)
+      const payload: any = {
+        bambu_remaining_minutes: mins,
+        print_eta_at: mins > 0 ? new Date(Date.now() + mins * 60_000).toISOString() : null,
+        bambu_updated_at: new Date().toISOString(),
+      }
+      if (typeof progressPercent === 'number') {
+        payload.bambu_progress = Math.max(0, Math.min(100, Math.round(progressPercent)))
+      }
+
+      const { data: updated, error } = await supabaseAdmin
+        .from('print_orders')
+        .update(payload)
+        .eq('id', orderId)
+        .select('*')
+        .single()
+
+      if (error) return res.status(500).json({ error: error.message })
       return res.status(200).json({ ok: true, order: mapOrderRow(updated) })
     }
 

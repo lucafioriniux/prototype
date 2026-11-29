@@ -107,6 +107,10 @@ export interface PrintQueueOrder {
   batch: QueueBatch
   status: PrintJobStatus
   trackingNumber?: string
+  printEtaAt?: string
+  bambuRemainingMinutes?: number
+  bambuProgress?: number
+  bambuUpdatedAt?: string
   subtotal: number
   shippingCost: number
   total: number
