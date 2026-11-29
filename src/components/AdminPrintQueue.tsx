@@ -569,7 +569,7 @@ export function AdminPrintQueue({
                         onChange={(e) =>
                           setTrackingDrafts((prev) => ({ ...prev, [order.id]: e.target.value }))
                         }
-                        placeholder="USPS Tracking # (from Pirate Ship)"
+                        placeholder="USPS or UPS Tracking # (Pirate Ship)"
                         className="px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-cyan-500 w-56 font-mono"
                       />
                       <button

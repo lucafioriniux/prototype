@@ -816,6 +816,15 @@ export function App() {
           setTrackedOrderId(null)
           window.history.replaceState({}, document.title, window.location.pathname)
         }}
+        onSelectProduct={(productId) => {
+          setTrackedOrderId(null)
+          window.history.replaceState({}, document.title, window.location.pathname)
+          const found = PRODUCTS.find((p) => p.id === productId)
+          if (found) {
+            setActiveCollection(found.collection)
+            setQuickViewProduct(found)
+          }
+        }}
       />
     )
   }

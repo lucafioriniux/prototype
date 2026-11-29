@@ -5,6 +5,7 @@ import {
   Clock,
   Copy,
   Check,
+  ExternalLink,
   Package,
   Printer,
   RefreshCw,
@@ -13,6 +14,7 @@ import {
   Truck,
 } from 'lucide-react'
 import type { PrintJobStatus, PrintQueueItem, QueueBatch } from '../types'
+import { PRODUCTS } from '../data/products'
 
 interface TrackedOrder {
   id: string
@@ -34,6 +36,21 @@ interface TrackedOrder {
 interface OrderTrackingPageProps {
   initialOrderId: string
   onBackToStore: () => void
+  onSelectProduct?: (productId: string) => void
+}
+
+function getCarrierInfo(trackingNumber: string): { name: 'UPS' | 'USPS'; url: string } {
+  const clean = trackingNumber.trim().toUpperCase()
+  if (clean.startsWith('1Z')) {
+    return {
+      name: 'UPS',
+      url: `https://www.ups.com/track?tracknum=${encodeURIComponent(clean)}`,
+    }
+  }
+  return {
+    name: 'USPS',
+    url: `https://tools.usps.com/go/TrackConfirmAction?tLabels=${encodeURIComponent(clean)}`,
+  }
 }
 
 const STEPS: {
@@ -82,7 +99,7 @@ function formatCountdown(etaIso?: string, fallbackMinutes?: number, nowMs = Date
   return null
 }
 
-export function OrderTrackingPage({ initialOrderId, onBackToStore }: OrderTrackingPageProps) {
+export function OrderTrackingPage({ initialOrderId, onBackToStore, onSelectProduct }: OrderTrackingPageProps) {
   const [orderIdInput, setOrderIdInput] = useState(initialOrderId)
   const [activeOrderId, setActiveOrderId] = useState(initialOrderId)
   const [order, setOrder] = useState<TrackedOrder | null>(null)
@@ -303,38 +320,52 @@ export function OrderTrackingPage({ initialOrderId, onBackToStore }: OrderTracki
                 </div>
               )}
 
-              {/* Shipped USPS Tracking Card */}
-              {order.status === 'shipped' && (
-                <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0" aria-hidden="true" />
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-                        Dispatched via USPS Ground Advantage
-                      </p>
-                      <p className="text-sm font-semibold text-white mt-0.5">
-                        {order.trackingNumber
-                          ? `Tracking #: ${order.trackingNumber}`
-                          : 'Shipped — tracking number will appear shortly.'}
-                      </p>
+              {/* Shipped Carrier Tracking Card (USPS or UPS) */}
+              {order.status === 'shipped' && (() => {
+                const carrier = order.trackingNumber ? getCarrierInfo(order.trackingNumber) : null
+                return (
+                  <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0" aria-hidden="true" />
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                          Dispatched via {carrier ? carrier.name : 'USPS / UPS'}
+                        </p>
+                        <p className="text-sm font-semibold text-white mt-0.5 font-mono">
+                          {order.trackingNumber
+                            ? `Tracking #: ${order.trackingNumber}`
+                            : 'Shipped — tracking number will appear shortly.'}
+                        </p>
+                      </div>
                     </div>
+                    {order.trackingNumber && carrier && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <a
+                          href={carrier.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold transition"
+                        >
+                          <span>Track on {carrier.name}</span>
+                          <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard?.writeText(order.trackingNumber!)
+                            setCopiedTracking(true)
+                            setTimeout(() => setCopiedTracking(false), 1800)
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-500/30 bg-zinc-950/60 hover:bg-zinc-900 text-emerald-300 text-xs font-semibold transition cursor-pointer"
+                        >
+                          {copiedTracking ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                          <span>{copiedTracking ? 'Copied' : 'Copy'}</span>
+                        </button>
+                      </div>
+                    )}
                   </div>
-                  {order.trackingNumber && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        navigator.clipboard?.writeText(order.trackingNumber!)
-                        setCopiedTracking(true)
-                        setTimeout(() => setCopiedTracking(false), 1800)
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold transition cursor-pointer"
-                    >
-                      {copiedTracking ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{copiedTracking ? 'Copied' : 'Copy Tracking #'}</span>
-                    </button>
-                  )}
-                </div>
-              )}
+                )
+              })()}
             </section>
 
             {/* Order Items Summary */}
@@ -348,28 +379,69 @@ export function OrderTrackingPage({ initialOrderId, onBackToStore }: OrderTracki
               </div>
 
               <div className="divide-y divide-white/[0.06]">
-                {order.items.map((item, idx) => (
-                  <div key={idx} className="py-3 flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <span
-                        className="w-3.5 h-3.5 rounded-full border border-white/20 shrink-0"
-                        style={{ backgroundColor: item.colorHex || '#3f3f46' }}
-                        aria-hidden="true"
-                      />
-                      <div>
-                        <p className="text-sm font-semibold text-white">
-                          {item.quantity}× {item.productName}
-                        </p>
-                        <p className="text-xs text-zinc-400">
-                          {item.selectedModel} · {item.materialName} · {item.colorName} · {item.infillName}
-                        </p>
+                {order.items.map((item, idx) => {
+                  const matchedProduct = PRODUCTS.find(
+                    (p) => p.id === item.productId || p.name === item.productName
+                  )
+                  const handleViewProduct = () => {
+                    if (matchedProduct && onSelectProduct) {
+                      onSelectProduct(matchedProduct.id)
+                    } else {
+                      onBackToStore()
+                    }
+                  }
+
+                  return (
+                    <div key={idx} className="py-3.5 flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-3.5">
+                        {matchedProduct?.imageUrl ? (
+                          <button
+                            type="button"
+                            onClick={handleViewProduct}
+                            className="w-14 h-14 rounded-xl overflow-hidden border border-white/10 bg-zinc-950 shrink-0 hover:border-cyan-400/60 transition cursor-pointer"
+                            title={`View ${item.productName} in catalog`}
+                          >
+                            <img
+                              src={matchedProduct.imageUrl}
+                              alt={item.productName}
+                              className="w-full h-full object-cover"
+                            />
+                          </button>
+                        ) : (
+                          <div className="w-14 h-14 rounded-xl border border-white/10 bg-zinc-950 flex items-center justify-center shrink-0">
+                            <span
+                              className="w-4 h-4 rounded-full border border-white/20"
+                              style={{ backgroundColor: item.colorHex || '#3f3f46' }}
+                              aria-hidden="true"
+                            />
+                          </div>
+                        )}
+                        <div>
+                          <button
+                            type="button"
+                            onClick={handleViewProduct}
+                            className="text-sm font-semibold text-white hover:text-cyan-400 transition text-left cursor-pointer"
+                          >
+                            {item.quantity}× {item.productName}
+                          </button>
+                          <p className="text-xs text-zinc-400 mt-0.5">
+                            {item.selectedModel} · {item.materialName} · {item.colorName} · {item.infillName}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={handleViewProduct}
+                            className="inline-flex items-center gap-1 text-[11px] font-medium text-cyan-400 hover:text-cyan-300 mt-1 cursor-pointer"
+                          >
+                            <span>View in Catalog →</span>
+                          </button>
+                        </div>
                       </div>
+                      <span className="text-xs font-mono text-zinc-300 shrink-0">
+                        ${(item.unitPrice * item.quantity).toFixed(2)}
+                      </span>
                     </div>
-                    <span className="text-xs font-mono text-zinc-300">
-                      ${(item.unitPrice * item.quantity).toFixed(2)}
-                    </span>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
             </section>
           </>

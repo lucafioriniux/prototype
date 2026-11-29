@@ -202,10 +202,18 @@ export default async function handler(req: any, res: any) {
           subject = `Forma Order ${updated.id} — Passed ±0.15mm Fit-Check!`
           bodyHtml = `<p>Hi ${firstName},</p><p>Your parts for order <strong>${updated.id}</strong> finished printing and passed our hands-on <strong>±0.15mm Fit-Check</strong> inspection. We're packing them up for dispatch next.</p>`
         } else if (status === 'shipped') {
+          const cleanTracking = String(updated.tracking_number || '').trim().toUpperCase()
+          const isUps = cleanTracking.startsWith('1Z')
+          const carrierName = isUps ? 'UPS' : 'USPS'
+          const carrierUrl = cleanTracking
+            ? isUps
+              ? `https://www.ups.com/track?tracknum=${encodeURIComponent(cleanTracking)}`
+              : `https://tools.usps.com/go/TrackConfirmAction?tLabels=${encodeURIComponent(cleanTracking)}`
+            : ''
           subject = `Your Forma Order ${updated.id} Has Shipped!`
-          bodyHtml = `<p>Hi ${firstName},</p><p>Your custom 3D-printed order (<strong>${updated.id}</strong>) has <strong>Shipped</strong> via USPS Ground Advantage.${
-            updated.tracking_number
-              ? `<br/><br/><strong>USPS Tracking Number:</strong> ${updated.tracking_number}`
+          bodyHtml = `<p>Hi ${firstName},</p><p>Your custom 3D-printed order (<strong>${updated.id}</strong>) has <strong>Shipped</strong> via ${carrierName}.${
+            cleanTracking
+              ? `<br/><br/><strong>${carrierName} Tracking Number:</strong> ${cleanTracking} (<a href="${carrierUrl}">Track on ${carrierName}</a>)`
               : ''
           }</p>`
         }
