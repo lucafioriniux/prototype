@@ -28,16 +28,45 @@ const HERO_MODELS: { id: HeroModelId; label: string; spec: string }[] = [
   { id: 'lattice', label: 'Lattice Core', spec: 'Structural Infill' },
 ]
 
-function buildModelGeometry(modelId: HeroModelId, material: THREE.Material, edgeMaterial: THREE.LineBasicMaterial): THREE.Group {
+function applyDiagonalGradient(geo: THREE.BufferGeometry, startHex: string, endHex: string) {
+  geo.computeBoundingBox()
+  const box = geo.boundingBox!
+  const pos = geo.attributes.position
+  const colors = new Float32Array(pos.count * 3)
+  const cStart = new THREE.Color(startHex)
+  const cEnd = new THREE.Color(endHex)
+  const cTmp = new THREE.Color()
+  const spanX = Math.max(box.max.x - box.min.x, 0.0001)
+  const spanY = Math.max(box.max.y - box.min.y, 0.0001)
+
+  for (let i = 0; i < pos.count; i++) {
+    const nx = (pos.getX(i) - box.min.x) / spanX
+    const ny = 1 - (pos.getY(i) - box.min.y) / spanY
+    const t = Math.min(1, Math.max(0, (nx + ny) * 0.5))
+    cTmp.copy(cStart).lerp(cEnd, t)
+    colors[i * 3] = cTmp.r
+    colors[i * 3 + 1] = cTmp.g
+    colors[i * 3 + 2] = cTmp.b
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3))
+}
+
+function buildModelGeometry(
+  modelId: HeroModelId,
+  material: THREE.Material,
+  edgeMaterial: THREE.LineBasicMaterial,
+  formaMaterial?: THREE.Material
+): THREE.Group {
   const group = new THREE.Group()
 
   const addMesh = (
     geo: THREE.BufferGeometry,
     pos: [number, number, number] = [0, 0, 0],
     rot: [number, number, number] = [0, 0, 0],
-    edgeThreshold = 24
+    edgeThreshold = 24,
+    customMat?: THREE.Material
   ) => {
-    const mesh = new THREE.Mesh(geo, material)
+    const mesh = new THREE.Mesh(geo, customMat || material)
     mesh.position.set(...pos)
     mesh.rotation.set(...rot)
 
@@ -90,7 +119,8 @@ function buildModelGeometry(modelId: HeroModelId, material: THREE.Material, edge
       bevelSize: 0.035,
       bevelSegments: 3,
     })
-    addMesh(formGeo, [0, 0, -0.26], [0, 0, 0], 22)
+    applyDiagonalGradient(formGeo, '#22d3ee', '#0891b2')
+    addMesh(formGeo, [0, 0, -0.26], [0, 0, 0], 22, formaMaterial)
 
     // Function Piece: Interlocking Cantilever & Base Key (subtle forward relief)
     const funcShape = toShape([
@@ -112,7 +142,8 @@ function buildModelGeometry(modelId: HeroModelId, material: THREE.Material, edge
       bevelSize: 0.035,
       bevelSegments: 3,
     })
-    addMesh(funcGeo, [0, 0, -0.14], [0, 0, 0], 22)
+    applyDiagonalGradient(funcGeo, '#3b82f6', '#ec4899')
+    addMesh(funcGeo, [0, 0, -0.14], [0, 0, 0], 22, formaMaterial)
 
     // Subtle Isometric Hexagonal Datum Frame
     const hexFrameGeo = new THREE.CylinderGeometry(1.34, 1.34, 0.78, 6, 1, true)
@@ -171,6 +202,7 @@ export function Hero3DViewer({ onQuickCustomize }: { onQuickCustomize?: () => vo
 
   // Refs for live updates without tearing down WebGL context
   const materialRef = useRef<THREE.MeshPhysicalMaterial | null>(null)
+  const formaMaterialRef = useRef<THREE.MeshPhysicalMaterial | null>(null)
   const edgeMaterialRef = useRef<THREE.LineBasicMaterial | null>(null)
   const modelGroupRef = useRef<THREE.Group | null>(null)
   const sceneRef = useRef<THREE.Scene | null>(null)
@@ -184,19 +216,23 @@ export function Hero3DViewer({ onQuickCustomize }: { onQuickCustomize?: () => vo
 
   useEffect(() => {
     slicerModeRef.current = slicerMode
-    if (materialRef.current && edgeMaterialRef.current) {
-      if (slicerMode === 'wireframe') {
-        materialRef.current.wireframe = true
-        materialRef.current.opacity = 0.45
-        materialRef.current.transparent = true
-        edgeMaterialRef.current.opacity = 0.85
-      } else {
-        materialRef.current.wireframe = false
-        materialRef.current.opacity = 1
-        materialRef.current.transparent = false
-        edgeMaterialRef.current.opacity = 0.22
+    const mats = [materialRef.current, formaMaterialRef.current].filter(
+      (m): m is THREE.MeshPhysicalMaterial => Boolean(m)
+    )
+    if (mats.length > 0 && edgeMaterialRef.current) {
+      for (const mat of mats) {
+        if (slicerMode === 'wireframe') {
+          mat.wireframe = true
+          mat.opacity = 0.45
+          mat.transparent = true
+        } else {
+          mat.wireframe = false
+          mat.opacity = 1
+          mat.transparent = false
+        }
+        mat.needsUpdate = true
       }
-      materialRef.current.needsUpdate = true
+      edgeMaterialRef.current.opacity = slicerMode === 'wireframe' ? 0.85 : 0.22
     }
     if (scanPlaneRef.current) {
       scanPlaneRef.current.visible = slicerMode === 'wireframe'
@@ -225,7 +261,12 @@ export function Hero3DViewer({ onQuickCustomize }: { onQuickCustomize?: () => vo
         }
       })
     }
-    const nextGroup = buildModelGeometry(activeModel, materialRef.current, edgeMaterialRef.current)
+    const nextGroup = buildModelGeometry(
+      activeModel,
+      materialRef.current,
+      edgeMaterialRef.current,
+      formaMaterialRef.current || undefined
+    )
     modelGroupRef.current = nextGroup
     sceneRef.current.add(nextGroup)
   }, [activeModel])
@@ -304,6 +345,17 @@ export function Hero3DViewer({ onQuickCustomize }: { onQuickCustomize?: () => vo
     })
     materialRef.current = material
 
+    // Full-Color Brand Gradient Material for Forma Mark
+    const formaMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      vertexColors: true,
+      roughness: 0.32,
+      metalness: 0.16,
+      clearcoat: 0.36,
+      clearcoatRoughness: 0.24,
+    })
+    formaMaterialRef.current = formaMaterial
+
     const edgeMaterial = new THREE.LineBasicMaterial({
       color: 0xffffff,
       transparent: true,
@@ -312,7 +364,7 @@ export function Hero3DViewer({ onQuickCustomize }: { onQuickCustomize?: () => vo
     edgeMaterialRef.current = edgeMaterial
 
     // Initial 3D Part
-    const initialGroup = buildModelGeometry('forma', material, edgeMaterial)
+    const initialGroup = buildModelGeometry('forma', material, edgeMaterial, formaMaterial)
     modelGroupRef.current = initialGroup
     scene.add(initialGroup)
 
@@ -449,6 +501,7 @@ export function Hero3DViewer({ onQuickCustomize }: { onQuickCustomize?: () => vo
       scanGeo.dispose()
       scanMat.dispose()
       material.dispose()
+      formaMaterial.dispose()
       edgeMaterial.dispose()
       if (modelGroupRef.current) {
         modelGroupRef.current.traverse((obj) => {
