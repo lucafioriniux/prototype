@@ -936,25 +936,25 @@ export function App() {
               <InteractiveTiltCard
                 accent="cyan"
                 icon={<ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />}
-                title="±0.15mm Fit"
+                title="Fit-tested"
                 description="Test-fit on real hardware before shipping."
               />
               <InteractiveTiltCard
                 accent="fuchsia"
                 icon={<Layers className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />}
-                title="PLA, PLA+ & PETG"
+                title="Strong Materials"
                 description="From desk docks to 75°C heat-resistant mounts."
               />
               <InteractiveTiltCard
                 accent="violet"
                 icon={<Gauge className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />}
-                title="Capped Queue"
+                title="Quality over Quantity"
                 description="Limited daily batches. Zero backorders."
               />
               <InteractiveTiltCard
                 accent="amber"
                 icon={<HeartHandshake className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />}
-                title="Direct Maker"
+                title="Direct to Maker"
                 description="Talk straight to the person who printed it."
               />
             </div>
