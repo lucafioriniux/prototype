@@ -206,8 +206,8 @@ export function Hero3DViewer({ onQuickCustomize }: { onQuickCustomize?: () => vo
     controls.dampingFactor = 0.06
     controls.enableZoom = false
     controls.enablePan = false
-    controls.maxPolarAngle = Math.PI * 0.72
-    controls.minPolarAngle = Math.PI * 0.18
+    controls.maxPolarAngle = Math.PI - 0.1
+    controls.minPolarAngle = 0.1
     controls.target.set(0, 0.72, 0)
 
     // Dramatic Studio Lighting Rig (Resend-inspired dark specular contrast)
@@ -274,11 +274,18 @@ export function Hero3DViewer({ onQuickCustomize }: { onQuickCustomize?: () => vo
 
     const animate = () => {
       frameId = requestAnimationFrame(animate)
-      const elapsed = clock.getElapsedTime()
+      const dt = Math.min(clock.getDelta(), 0.05)
+      const elapsed = clock.elapsedTime
 
       if (autoRotateRef.current && modelGroupRef.current) {
-        modelGroupRef.current.rotation.y += 0.004
-        modelGroupRef.current.position.y = 0.04 + Math.sin(elapsed * 1.2) * 0.06
+        // Weightless, ultra-slow multi-axis drift so the model feels suspended in space
+        modelGroupRef.current.rotation.y += dt * 0.085
+        modelGroupRef.current.rotation.x =
+          Math.sin(elapsed * 0.23) * 0.22 + Math.cos(elapsed * 0.11) * 0.09
+        modelGroupRef.current.rotation.z =
+          Math.cos(elapsed * 0.19) * 0.16 + Math.sin(elapsed * 0.09) * 0.07
+        modelGroupRef.current.position.y = 0.04 + Math.sin(elapsed * 0.62) * 0.065
+        modelGroupRef.current.position.x = Math.cos(elapsed * 0.39) * 0.03
       }
       if (scanPlaneRef.current && scanPlaneRef.current.visible) {
         scanPlaneRef.current.position.y = 0.75 + Math.sin(elapsed * 2.2) * 0.65
