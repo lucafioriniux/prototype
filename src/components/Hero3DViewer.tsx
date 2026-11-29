@@ -271,21 +271,25 @@ export function Hero3DViewer() {
     const modelGroup = buildModelGeometry(initialModelRef.current, material, edgeMaterial, formaMaterial)
     scene.add(modelGroup)
 
-    // Subtle Light-Reactive Atmospheric Dust Motes
-    const dustCount = 140
+    // Subtle Light-Reactive Atmospheric Dust Motes (rendered on a fixed camera independent of OrbitControls)
+    const dustScene = new THREE.Scene()
+    const dustCamera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100)
+    dustCamera.position.set(0, 0, 4.9)
+
+    const dustCount = 210
     const dustPositions = new Float32Array(dustCount * 3)
     const dustPhases = new Float32Array(dustCount)
     const dustSizes = new Float32Array(dustCount)
 
     for (let i = 0; i < dustCount; i++) {
-      const r = 1.35 + Math.random() * 2.1
+      const r = 1.2 + Math.random() * 2.35
       const theta = Math.random() * Math.PI * 2
       const phi = Math.acos(2 * Math.random() - 1)
-      dustPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta)
-      dustPositions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta) * 0.85
+      dustPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta) * 1.15
+      dustPositions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta) * 0.9
       dustPositions[i * 3 + 2] = r * Math.cos(phi)
       dustPhases[i] = Math.random() * Math.PI * 2
-      dustSizes[i] = 1.4 + Math.random() * 2.2
+      dustSizes[i] = 1.8 + Math.random() * 2.6
     }
 
     const dustGeo = new THREE.BufferGeometry()
@@ -338,7 +342,7 @@ export function Hero3DViewer() {
           if (dist > 0.5) discard;
           float soft = smoothstep(0.5, 0.05, dist);
           vec3 baseCol = mix(vec3(0.88, 0.90, 0.94), vec3(0.42, 0.88, 0.96), clamp(vRim * 0.85, 0.0, 0.65));
-          float alpha = soft * (0.04 + vLight * 0.18 + vRim * 0.10);
+          float alpha = soft * (0.08 + vLight * 0.28 + vRim * 0.16);
           gl_FragColor = vec4(baseCol, alpha);
         }
       `,
@@ -348,7 +352,9 @@ export function Hero3DViewer() {
     })
 
     const dustPoints = new THREE.Points(dustGeo, dustMat)
-    scene.add(dustPoints)
+    dustScene.add(dustPoints)
+
+    renderer.autoClear = false
 
     // Animation Loop
     let frameId = 0
@@ -374,7 +380,9 @@ export function Hero3DViewer() {
       }
 
       controls.update()
+      renderer.clear()
       renderer.render(scene, camera)
+      renderer.render(dustScene, dustCamera)
     }
     animate()
 
@@ -386,6 +394,8 @@ export function Hero3DViewer() {
         if (w > 0 && h > 0) {
           camera.aspect = w / h
           camera.updateProjectionMatrix()
+          dustCamera.aspect = w / h
+          dustCamera.updateProjectionMatrix()
           renderer.setSize(w, h)
         }
       }
