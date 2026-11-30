@@ -367,6 +367,39 @@ export const PRODUCTS: Product[] = [
       'products/gallery-household-lifestyle.jpg',
     ],
   },
+  {
+    id: 'dyson-vertical-accessory-wall-mount',
+    name: 'Dyson Vertical Pass-Through Accessory Wall Mount',
+    collection: 'Household',
+    subCollection: 'Dyson Precision',
+    category: 'Wall Mounts & Docks',
+    basePrice: 15.0,
+    rating: 4.95,
+    reviewsCount: 31,
+    summary: 'Dual-ended vertical wall dock for Dyson attachments—locks tools from top or bottom with authentic red-button quick-release access.',
+    description: 'Low-profile vertical wall sleeves lock Dyson brush heads and wands from either end, keeping red quick-release latches accessible for instant swaps.',
+    compatibleModels: ['Dyson V15 Detect', 'Dyson V11 Torque', 'Dyson V10 Cyclone', 'Dyson V8 / V7', 'Dyson Gen5detect', 'Dyson Outsize'],
+    printSpecs: {
+      weightGrams: 58,
+      printTimeMinutes: 160,
+      layerHeightMm: 0.2,
+      recommendedMaterial: 'PETG',
+    },
+    badge: 'Dual-End Dock',
+    features: [
+      'Open pass-through sleeve docks tools from top, bottom, or both',
+      'Precision cutouts expose Dyson red quick-release latch buttons',
+      'Flush wall-mount standoff clears bulky motorized cleaner heads',
+      'Includes concealed drywall anchor & screw mounting channel',
+    ],
+    iconType: 'mount',
+    imageUrl: 'products/dyson-accessory-wall-mount-sleeve.jpg',
+    images: [
+      'products/dyson-accessory-wall-mount-sleeve.jpg',
+      'products/gallery-household-lifestyle.jpg',
+      'products/gallery-precision-calipers.jpg',
+    ],
+  },
 
   // ==========================================
   // COLLECTION 2: WORKSHOP
