@@ -495,6 +495,36 @@ export const PRODUCTS: Product[] = [
       'products/dewalt-drillbit-companion-3.jpg',
     ],
   },
+  {
+    id: 'dewalt-jobsite-tool-caddy',
+    name: 'DeWalt 20V Jobsite Battery & Bit Tool Caddy',
+    collection: 'Workshop',
+    category: 'Power Tool Add-Ons',
+    basePrice: 38.0,
+    rating: 5.0,
+    reviewsCount: 14,
+    summary: 'All-in-one grab-and-go jobsite caddy with slide-on DeWalt battery docks, 1/4" hex & drill bit banks, and a center well for 4" grinder blades.',
+    description: 'Built to keep your DIY or jobsite workflow moving without hunting through toolboxes. Carry charged DeWalt 18V/20V XR packs, quick-change driver bits, full-length drill bits, and stacked 4" angle grinder discs in one rigid, balanced carrier with an integrated top handle.',
+    compatibleModels: ['DeWalt 20V MAX XR', 'DeWalt 18V XR', '4"–4.5" Grinder Discs'],
+    printSpecs: {
+      weightGrams: 310,
+      printTimeMinutes: 340,
+      layerHeightMm: 0.2,
+      recommendedMaterial: 'PETG',
+    },
+    badge: 'Jobsite Ready',
+    features: [
+      'Slide-on rail docks for charged DeWalt 18V/20V XR batteries',
+      'Perimeter banks for 1/4" hex drivers, nut setters & long drill bits',
+      'Recessed center well sized for 4" grinder blades & flap discs',
+    ],
+    iconType: 'caddy',
+    imageUrl: 'products/dewalt-jobsite-tool-caddy-1.jpg',
+    images: [
+      'products/dewalt-jobsite-tool-caddy-1.jpg',
+      'products/dewalt-jobsite-tool-caddy-2.jpg',
+    ],
+  },
 
   // ==========================================
   // COLLECTION 3: GAMING
