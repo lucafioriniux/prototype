@@ -464,6 +464,37 @@ export const PRODUCTS: Product[] = [
       'products/gallery-precision-calipers.jpg',
     ],
   },
+  {
+    id: 'dewalt-quick-access-bit-companion',
+    name: 'DeWalt 20V Quick-Access Drill Bit Companion',
+    collection: 'Workshop',
+    category: 'Power Tool Add-Ons',
+    basePrice: 14.5,
+    rating: 5.0,
+    reviewsCount: 18,
+    summary: 'Side-mounted quick-access bit caddy for cordless DeWalt 20V drills—keeps 1/4" hex drivers and a long drill bit right at your fingertips.',
+    description: 'Bolts directly into the factory belt-clip boss on your DeWalt 20V MAX / XR cordless drill or impact driver. Features five vertical 1/4" hex bit sockets plus a horizontal pass-through channel for long drill bits, finished with a ribbed grip texture and countersunk stainless hardware.',
+    compatibleModels: ['DeWalt 20V MAX XR', 'DeWalt 20V Atomic', 'DeWalt Impact Driver (Left/Right)'],
+    printSpecs: {
+      weightGrams: 34,
+      printTimeMinutes: 85,
+      layerHeightMm: 0.16,
+      recommendedMaterial: 'PETG',
+    },
+    badge: 'Maker Favorite',
+    features: [
+      'Mounts cleanly to factory belt-clip screw boss',
+      '5× 1/4" hex sockets + horizontal long-bit pass-through',
+      'Includes countersunk stainless mounting screw',
+    ],
+    iconType: 'rack',
+    imageUrl: 'products/dewalt-drillbit-companion-1.jpg',
+    images: [
+      'products/dewalt-drillbit-companion-1.jpg',
+      'products/dewalt-drillbit-companion-2.jpg',
+      'products/dewalt-drillbit-companion-3.jpg',
+    ],
+  },
 
   // ==========================================
   // COLLECTION 3: GAMING
