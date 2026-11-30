@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   ArrowLeft,
   Check,
@@ -79,6 +79,19 @@ export function AdminPrintQueue({
   const [csvPreview, setCsvPreview] = useState<{ products: Product[]; errors: string[]; fileName: string } | null>(null)
   const [catalogBusy, setCatalogBusy] = useState(false)
   const [catalogMsg, setCatalogMsg] = useState<string | null>(null)
+  const [isDraggingCsv, setIsDraggingCsv] = useState(false)
+  const csvInputRef = useRef<HTMLInputElement | null>(null)
+
+  const handleCsvFile = async (file: File) => {
+    try {
+      const text = await file.text()
+      const parsed = parseCsvToProducts(text)
+      setCsvPreview({ ...parsed, fileName: file.name })
+      setCatalogMsg(null)
+    } catch (err: any) {
+      setCatalogMsg(`Could not read ${file.name}: ${err?.message || 'Unknown error'}`)
+    }
+  }
 
   const amsGroups = getAmsFilamentGroups(orders)
 
@@ -384,25 +397,49 @@ export function AdminPrintQueue({
                     </button>
                   )}
 
-                  <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-zinc-950 text-xs font-extrabold transition cursor-pointer">
+                  <input
+                    ref={csvInputRef}
+                    type="file"
+                    accept=".csv,text/csv,text/plain,application/csv,application/vnd.ms-excel"
+                    className="sr-only"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0]
+                      if (file) await handleCsvFile(file)
+                      e.target.value = ''
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => csvInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-zinc-950 text-xs font-extrabold transition cursor-pointer"
+                  >
                     <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Upload CSV</span>
-                    <input
-                      type="file"
-                      accept=".csv,text/csv"
-                      className="hidden"
-                      onChange={async (e) => {
-                        const file = e.target.files?.[0]
-                        if (!file) return
-                        const text = await file.text()
-                        const parsed = parseCsvToProducts(text)
-                        setCsvPreview({ ...parsed, fileName: file.name })
-                        setCatalogMsg(null)
-                        e.target.value = ''
-                      }}
-                    />
-                  </label>
+                  </button>
                 </div>
+              </div>
+
+              {/* Drag & Drop CSV Zone */}
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault()
+                  setIsDraggingCsv(true)
+                }}
+                onDragLeave={() => setIsDraggingCsv(false)}
+                onDrop={async (e) => {
+                  e.preventDefault()
+                  setIsDraggingCsv(false)
+                  const file = e.dataTransfer.files?.[0]
+                  if (file) await handleCsvFile(file)
+                }}
+                onClick={() => csvInputRef.current?.click()}
+                className={`rounded-xl border border-dashed px-4 py-3 text-center text-xs transition cursor-pointer ${
+                  isDraggingCsv
+                    ? 'border-cyan-400 bg-cyan-500/10 text-cyan-200'
+                    : 'border-zinc-700/80 bg-zinc-950/50 text-zinc-400 hover:border-zinc-500 hover:text-zinc-200'
+                }`}
+              >
+                Drag &amp; drop a <span className="font-mono text-zinc-200">.csv</span> file here, or click to browse
               </div>
 
               {catalogMsg && (
