@@ -400,6 +400,39 @@ export const PRODUCTS: Product[] = [
       'products/gallery-precision-calipers.jpg',
     ],
   },
+  {
+    id: 'dyson-individual-accessory-wall-mount',
+    name: 'Individual Dyson Accessory Wall Mount',
+    collection: 'Household',
+    subCollection: 'Dyson Precision',
+    category: 'Wall Mounts & Docks',
+    basePrice: 9.5,
+    rating: 4.95,
+    reviewsCount: 42,
+    summary: 'Single-slot modular wall dock for any Dyson quick-release attachment—mount one exactly where you need it in closets or utility rooms.',
+    description: 'Compact single-slot wall mount clicks onto any Dyson attachment with factory-spec tension, fitting tight closet walls, doors, or utility shelves.',
+    compatibleModels: ['Dyson V15 Detect', 'Dyson V11 Torque', 'Dyson V10 Cyclone', 'Dyson V8 / V7', 'Dyson Gen5detect', 'Dyson Outsize'],
+    printSpecs: {
+      weightGrams: 32,
+      printTimeMinutes: 90,
+      layerHeightMm: 0.2,
+      recommendedMaterial: 'PETG',
+    },
+    badge: 'Single Dock',
+    features: [
+      'Compact single-attachment footprint fits narrow closet walls',
+      'Precision click-lock detent holds heavy motorized heads securely',
+      'Mounts vertically or horizontally with screw or VHB tape',
+      'Mix and space multiple individual docks to match your layout',
+    ],
+    iconType: 'mount',
+    imageUrl: 'products/dyson-individual-wall-mount.jpg',
+    images: [
+      'products/dyson-individual-wall-mount.jpg',
+      'products/gallery-household-lifestyle.jpg',
+      'products/gallery-precision-calipers.jpg',
+    ],
+  },
 
   // ==========================================
   // COLLECTION 2: WORKSHOP
