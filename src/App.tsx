@@ -4,7 +4,6 @@ import {
   Check,
   X,
   ShoppingBag,
-  Search,
   ShieldCheck,
   Moon,
   Sun,
@@ -393,7 +392,6 @@ export function App() {
   const [diagnosticStep, setDiagnosticStep] = useState<1 | 2>(1)
 
   // Unique IDs for accessibility
-  const searchInputId = useId()
   const sortSelectId = useId()
 
   // Sync dark mode class to <html> and update localStorage
@@ -1233,31 +1231,8 @@ export function App() {
               >
                 <h3 id="catalog-controls-heading" className="sr-only">Product Search and Filter Controls</h3>
 
-                {/* Top Row: Search Input + Sorting + Help Diagnostic */}
-                <div className="flex flex-col md:flex-row gap-3.5 items-stretch md:items-center justify-between">
-                  {/* Search Input */}
-                  <div className="relative flex-1">
-                    <label htmlFor={searchInputId} className="sr-only">Search 3D printed accessories</label>
-                    <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
-                    <input
-                      id={searchInputId}
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder={activeCollection === 'Household' ? 'Search accessories (e.g. wall mount, car nozzle, trigger lock)...' : `Search ${activeCollection} accessories...`}
-                      className={`w-full pl-10 pr-10 py-2.5 rounded-xl bg-zinc-100/90 dark:bg-zinc-800/80 text-sm text-zinc-900 dark:text-zinc-100 border border-transparent ${activeTheme.searchFocus} focus:bg-white dark:focus:bg-zinc-900 focus:outline-none focus:ring-2 transition`}
-                    />
-                    {searchQuery && (
-                      <button
-                        onClick={() => setSearchQuery('')}
-                        aria-label="Clear search text"
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 p-1 rounded-full cursor-pointer"
-                      >
-                        <X className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
-                    )}
-                  </div>
-
+                {/* Top Row: Sorting + Help Diagnostic */}
+                <div className="flex flex-wrap gap-3.5 items-center justify-between">
                   {/* Quick Sort */}
                   <div className="flex items-center gap-3">
                     <div className="flex items-center gap-2">
