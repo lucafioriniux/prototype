@@ -1714,14 +1714,6 @@ export function App() {
             >
               Terms of Service
             </button>
-            <span aria-hidden="true">•</span>
-            <button
-              onClick={() => setIsFeedbackOpen(true)}
-              className="hover:underline flex items-center gap-1 text-zinc-700 dark:text-zinc-200 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded p-1 cursor-pointer"
-            >
-              <MessageSquare className="w-3.5 h-3.5 text-cyan-500" aria-hidden="true" />
-              Message Luca
-            </button>
           </div>
         </div>
       </footer>
