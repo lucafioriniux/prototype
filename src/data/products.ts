@@ -231,6 +231,39 @@ export const PRODUCTS: Product[] = [
       'products/gallery-precision-calipers.jpg',
     ],
   },
+  {
+    id: 'dyson-quad-wand-carrying-clip',
+    name: 'Dyson Quad On-Wand Tool Carrying Clip (Fits 4 Tools)',
+    collection: 'Household',
+    subCollection: 'Dyson Precision',
+    category: 'On-Board Storage',
+    basePrice: 18.0,
+    rating: 4.95,
+    reviewsCount: 24,
+    summary: 'Hinged on-wand quad caddy that wraps your Dyson extension tube and carries 4 quick-release attachments right on board.',
+    description: 'Symmetrical hinged clamp snaps around your Dyson wand with dual-sided sleeves holding four tools at once, keeping red latches ready to swap.',
+    compatibleModels: ['Dyson V15 Detect', 'Dyson V11 Torque', 'Dyson V10 Cyclone', 'Dyson V8 / V7', 'Dyson Gen5detect', 'Dyson Outsize'],
+    incompatibleNotes: 'Wand diameter on V12 Detect Slim is narrower; select V12 Slim in the customizer.',
+    printSpecs: {
+      weightGrams: 68,
+      printTimeMinutes: 195,
+      layerHeightMm: 0.2,
+      recommendedMaterial: 'PETG',
+    },
+    badge: 'Carries 4 Tools',
+    features: [
+      'Symmetrical quad layout carries 4 Dyson attachments simultaneously',
+      'Hinged snap-latch collar installs onto your wand without disassembly',
+      'Open latch cutouts expose red quick-release buttons for fast swaps',
+      'Balanced dual-sided weight distribution clears wall charging docks',
+    ],
+    iconType: 'clip',
+    imageUrl: 'products/dyson-quad-wand-clip-1.jpg',
+    images: [
+      'products/dyson-quad-wand-clip-1.jpg',
+      'products/dyson-quad-wand-clip-2.jpg',
+    ],
+  },
 
   // ==========================================
   // COLLECTION 2: WORKSHOP
