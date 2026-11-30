@@ -525,6 +525,36 @@ export const PRODUCTS: Product[] = [
       'products/dewalt-jobsite-tool-caddy-2.jpg',
     ],
   },
+  {
+    id: 'stackable-carpentry-setup-spacers',
+    name: 'Stackable Carpentry & Router Setup Spacers (1/16"–1")',
+    collection: 'Workshop',
+    category: 'Jigs & Setup',
+    basePrice: 18.0,
+    rating: 4.9,
+    reviewsCount: 27,
+    summary: 'Precision, reusable stackable setup blocks from 1/16" to 1"—dial in saw blade heights, router bits, and drawer reveals in seconds.',
+    description: 'Ditch disposable scrap shims. These calibrated, stackable setup bars lock in exact 1/16" to 1" increments for repeatable table saw blade heights, router bit depths, fence offsets, and cabinet drawer spacing—built to ±0.15mm accuracy for every project.',
+    compatibleModels: ['Table Saws & Routers', 'Cabinetry & Drawer Installs', '1/16" to 1" Set'],
+    printSpecs: {
+      weightGrams: 115,
+      printTimeMinutes: 155,
+      layerHeightMm: 0.16,
+      recommendedMaterial: 'PLA+',
+    },
+    badge: '±0.15mm Precision',
+    features: [
+      'Graduated stackable set covering 1/16" through 1" increments',
+      'Fast, repeatable setup for blades, router bits & drawer reveals',
+      'Reusable shop-tough polymer with crisp embossed size markings',
+    ],
+    iconType: 'grid',
+    imageUrl: 'products/gallery-precision-calipers.jpg',
+    images: [
+      'products/gallery-precision-calipers.jpg',
+      'products/gallery-workshop-lifestyle.jpg',
+    ],
+  },
 
   // ==========================================
   // COLLECTION 3: GAMING
