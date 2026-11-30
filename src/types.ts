@@ -44,6 +44,7 @@ export type ProductCollection = 'Household' | 'Workshop' | 'Gaming' | 'Travel'
 
 export interface Product {
   id: string
+  sku?: string
   name: string
   collection: ProductCollection
   subCollection?: string
@@ -66,6 +67,8 @@ export interface Product {
   iconType: string
   imageUrl: string
   images?: string[]
+  active?: boolean
+  sortOrder?: number
 }
 
 export interface CartItem {

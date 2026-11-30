@@ -5,6 +5,8 @@ import {
   CheckCircle2,
   Clock,
   Copy,
+  Database,
+  Download,
   Layers,
   Mail,
   MessageSquare,
@@ -16,14 +18,20 @@ import {
   ShieldCheck,
   Trash2,
   Truck,
+  Upload,
 } from 'lucide-react'
-import type { MakerFeedback, PrintJobStatus, PrintQueueOrder, QueueStatusSummary } from '../types'
+import type { MakerFeedback, PrintJobStatus, PrintQueueOrder, Product, QueueStatusSummary } from '../types'
 import { getAmsFilamentGroups } from '../services/printQueue'
+import { exportProductsToCsv, parseCsvToProducts } from '../services/catalog'
 
 interface AdminPrintQueueProps {
   orders: PrintQueueOrder[]
   queueStatus: QueueStatusSummary
   feedbackItems: MakerFeedback[]
+  catalogProducts?: Product[]
+  onBulkImportCatalog?: (products: Product[]) => Promise<{ ok: boolean; count?: number; error?: string }>
+  onToggleProductActive?: (id: string, active: boolean) => void
+  onDeleteProduct?: (id: string) => void
   onToggleFeedbackStatus: (feedbackId: string) => void
   onUpdateStatus: (orderId: string, status: PrintJobStatus, trackingNumber?: string) => void
   onUpdateBambuTimer?: (orderId: string, remainingMinutes: number, progressPercent?: number) => void
@@ -33,7 +41,7 @@ interface AdminPrintQueueProps {
   onExitAdmin: () => void
 }
 
-type FilterTab = 'active' | 'batch_1' | 'batch_2_24h' | 'shipped' | 'inbox'
+type FilterTab = 'active' | 'batch_1' | 'batch_2_24h' | 'shipped' | 'inbox' | 'catalog'
 
 const STATUS_STEPS: { id: PrintJobStatus; label: string }[] = [
   { id: 'queued', label: 'Queued' },
@@ -52,6 +60,10 @@ export function AdminPrintQueue({
   orders,
   queueStatus,
   feedbackItems,
+  catalogProducts = [],
+  onBulkImportCatalog,
+  onToggleProductActive,
+  onDeleteProduct,
   onToggleFeedbackStatus,
   onUpdateStatus,
   onUpdateBambuTimer,
@@ -64,6 +76,9 @@ export function AdminPrintQueue({
   const [trackingDrafts, setTrackingDrafts] = useState<Record<string, string>>({})
   const [bambuMinutesDrafts, setBambuMinutesDrafts] = useState<Record<string, string>>({})
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [csvPreview, setCsvPreview] = useState<{ products: Product[]; errors: string[]; fileName: string } | null>(null)
+  const [catalogBusy, setCatalogBusy] = useState(false)
+  const [catalogMsg, setCatalogMsg] = useState<string | null>(null)
 
   const amsGroups = getAmsFilamentGroups(orders)
 
@@ -276,6 +291,10 @@ export function AdminPrintQueue({
                   id: 'inbox',
                   label: `Maker Inbox (${feedbackItems.filter((f) => f.status === 'unread').length} new)`,
                 },
+                {
+                  id: 'catalog',
+                  label: `Catalog & CSV (${catalogProducts.length})`,
+                },
               ] as { id: FilterTab; label: string }[]
             ).map((tab) => (
               <button
@@ -296,7 +315,7 @@ export function AdminPrintQueue({
             ))}
           </div>
 
-          {activeTab !== 'inbox' && orders.some((o) => o.status === 'shipped') && (
+          {activeTab !== 'inbox' && activeTab !== 'catalog' && orders.some((o) => o.status === 'shipped') && (
             <button
               type="button"
               onClick={onClearShipped}
@@ -308,8 +327,217 @@ export function AdminPrintQueue({
           )}
         </div>
 
-        {/* Maker Inbox View vs Orders List */}
-        {activeTab === 'inbox' ? (
+        {/* Catalog & CSV View vs Maker Inbox vs Orders List */}
+        {activeTab === 'catalog' ? (
+          <div className="space-y-5">
+            {/* CSV Import/Export Bar */}
+            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-5 space-y-4">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                  <h2 className="text-sm font-bold text-white flex items-center gap-2">
+                    <Database className="w-4 h-4 text-cyan-400" aria-hidden="true" />
+                    <span>Supabase Product Catalog &amp; Spreadsheet Sync</span>
+                  </h2>
+                  <p className="text-xs text-zinc-400 mt-0.5">
+                    Export your catalog to CSV, edit SKUs, prices, descriptions, or image paths in Excel/Google Sheets, and re-upload to update Supabase live.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const csv = exportProductsToCsv(catalogProducts)
+                      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+                      const url = URL.createObjectURL(blob)
+                      const a = document.createElement('a')
+                      a.href = url
+                      a.download = 'forma-catalog.csv'
+                      a.click()
+                      URL.revokeObjectURL(url)
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold border border-zinc-700 transition cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5 text-cyan-400" aria-hidden="true" />
+                    <span>Download CSV Template</span>
+                  </button>
+
+                  {onBulkImportCatalog && (
+                    <button
+                      type="button"
+                      disabled={catalogBusy || catalogProducts.length === 0}
+                      onClick={async () => {
+                        setCatalogBusy(true)
+                        setCatalogMsg(null)
+                        const res = await onBulkImportCatalog(catalogProducts)
+                        setCatalogBusy(false)
+                        setCatalogMsg(
+                          res.ok
+                            ? `Synced ${res.count ?? catalogProducts.length} products to Supabase.`
+                            : `Error: ${res.error || 'Sync failed (have you run 003_products_catalog.sql?)'}`
+                        )
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 text-xs font-bold transition cursor-pointer disabled:opacity-50"
+                    >
+                      <Database className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Sync Current to Supabase</span>
+                    </button>
+                  )}
+
+                  <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-zinc-950 text-xs font-extrabold transition cursor-pointer">
+                    <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Upload CSV</span>
+                    <input
+                      type="file"
+                      accept=".csv,text/csv"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0]
+                        if (!file) return
+                        const text = await file.text()
+                        const parsed = parseCsvToProducts(text)
+                        setCsvPreview({ ...parsed, fileName: file.name })
+                        setCatalogMsg(null)
+                        e.target.value = ''
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              {catalogMsg && (
+                <div className="p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-medium text-cyan-300">
+                  {catalogMsg}
+                </div>
+              )}
+
+              {csvPreview && (
+                <div className="p-4 rounded-xl bg-zinc-950 border border-cyan-500/40 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="text-xs">
+                      <span className="font-bold text-white">{csvPreview.fileName}:</span>{' '}
+                      <span className="text-emerald-400 font-semibold">
+                        {csvPreview.products.length} products ready
+                      </span>
+                      {csvPreview.errors.length > 0 && (
+                        <span className="text-rose-400 ml-2">({csvPreview.errors.length} warnings)</span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setCsvPreview(null)}
+                        className="px-3 py-1.5 rounded-lg text-xs text-zinc-400 hover:text-white bg-zinc-900 cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                      {onBulkImportCatalog && csvPreview.products.length > 0 && (
+                        <button
+                          type="button"
+                          disabled={catalogBusy}
+                          onClick={async () => {
+                            setCatalogBusy(true)
+                            const res = await onBulkImportCatalog(csvPreview.products)
+                            setCatalogBusy(false)
+                            if (res.ok) {
+                              setCatalogMsg(`Imported ${res.count ?? csvPreview.products.length} products from ${csvPreview.fileName}.`)
+                              setCsvPreview(null)
+                            } else {
+                              setCatalogMsg(`Import failed: ${res.error || 'Unknown error'}`)
+                            }
+                          }}
+                          className="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                        >
+                          {catalogBusy ? 'Importing...' : `Confirm Import (${csvPreview.products.length})`}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  {csvPreview.errors.length > 0 && (
+                    <ul className="text-[11px] text-rose-300 list-disc pl-4 space-y-0.5">
+                      {csvPreview.errors.slice(0, 5).map((err, idx) => (
+                        <li key={idx}>{err}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Catalog Products Table */}
+            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-zinc-950/80 text-zinc-400 uppercase text-[10px] tracking-wider border-b border-zinc-800">
+                    <tr>
+                      <th className="px-4 py-3">Product</th>
+                      <th className="px-4 py-3">SKU</th>
+                      <th className="px-4 py-3">Collection</th>
+                      <th className="px-4 py-3">Price</th>
+                      <th className="px-4 py-3">Status</th>
+                      <th className="px-4 py-3 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-800/80">
+                    {catalogProducts.map((p, idx) => (
+                      <tr key={p.id} className="hover:bg-zinc-900/80">
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-3">
+                            <img
+                              src={p.imageUrl}
+                              alt={p.name}
+                              className="w-9 h-9 rounded-lg object-cover border border-zinc-800 shrink-0"
+                            />
+                            <div>
+                              <p className="font-semibold text-white">{p.name}</p>
+                              <p className="text-[11px] text-zinc-500 font-mono">{p.id}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 font-mono text-zinc-300">
+                          {p.sku || `FRM-${String(idx + 1).padStart(3, '0')}`}
+                        </td>
+                        <td className="px-4 py-3 text-zinc-300">{p.collection}</td>
+                        <td className="px-4 py-3 font-mono font-bold text-emerald-400">
+                          ${p.basePrice.toFixed(2)}
+                        </td>
+                        <td className="px-4 py-3">
+                          {onToggleProductActive ? (
+                            <button
+                              type="button"
+                              onClick={() => onToggleProductActive(p.id, p.active === false)}
+                              className={`px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer ${
+                                p.active !== false
+                                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                                  : 'bg-zinc-800 text-zinc-400 border border-zinc-700'
+                              }`}
+                            >
+                              {p.active !== false ? 'Active' : 'Hidden'}
+                            </button>
+                          ) : (
+                            <span className="text-zinc-400">Active</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          {onDeleteProduct && (
+                            <button
+                              type="button"
+                              onClick={() => onDeleteProduct(p.id)}
+                              className="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-zinc-800 transition cursor-pointer"
+                              title="Delete product from Supabase"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        ) : activeTab === 'inbox' ? (
           feedbackItems.length === 0 ? (
             <div className="rounded-3xl border border-zinc-800 bg-zinc-900/50 p-12 text-center space-y-3">
               <MessageSquare className="w-10 h-10 text-zinc-600 mx-auto" aria-hidden="true" />

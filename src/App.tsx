@@ -81,6 +81,11 @@ import {
   postAdminQueueAction
 } from './services/printQueue'
 import {
+  fetchAdminCatalogProducts,
+  fetchStorefrontProducts,
+  postAdminCatalogAction,
+} from './services/catalog'
+import {
   compressReviewPhoto,
   fetchReviewsFromSupabase,
   getLiveProductRating,
@@ -269,6 +274,11 @@ export function App() {
         setUserReviews(remoteReviews)
       }
     })
+    fetchStorefrontProducts().then((remoteProducts) => {
+      if (remoteProducts.length > 0) {
+        setCatalogProducts(remoteProducts)
+      }
+    })
   }, [])
 
   // Hydrate /admin orders & Maker Inbox from Supabase via Vercel /api/queue?admin=1
@@ -289,6 +299,11 @@ export function App() {
         if (data.queueStatus) setRemoteQueueStatus(data.queueStatus)
       }
     })
+    fetchAdminCatalogProducts(adminPasscode).then((cat) => {
+      if (cat.configured && cat.products.length > 0) {
+        setCatalogProducts(cat.products)
+      }
+    })
   }, [isAdminView, adminPasscode])
 
   useEffect(() => {
@@ -303,6 +318,7 @@ export function App() {
   const [userReviews, setUserReviews] = useState<ProductReview[]>(() => loadUserReviews())
   const [makerFeedback, setMakerFeedback] = useState<MakerFeedback[]>(() => loadMakerFeedback())
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false)
+  const [catalogProducts, setCatalogProducts] = useState<Product[]>(PRODUCTS)
   const [trackedOrderId, setTrackedOrderId] = useState<string | null>(() => {
     if (typeof window === 'undefined') return null
     const params = new URLSearchParams(window.location.search)
@@ -680,7 +696,7 @@ export function App() {
   ] as const
 
   // Filter products by active collection
-  const collectionProducts = PRODUCTS.filter((p) => p.collection === activeCollection)
+  const collectionProducts = catalogProducts.filter((p) => p.collection === activeCollection && p.active !== false)
 
   const filteredProducts = collectionProducts.filter(product => {
     // Household subcategory filtering
@@ -736,6 +752,22 @@ export function App() {
         orders={queueOrders}
         queueStatus={queueStatus}
         feedbackItems={makerFeedback}
+        catalogProducts={catalogProducts}
+        onBulkImportCatalog={async (imported) => {
+          const res = await postAdminCatalogAction({ action: 'bulk_upsert', products: imported }, adminPasscode)
+          if (res.ok && Array.isArray(res.products)) {
+            setCatalogProducts(res.products)
+          }
+          return res
+        }}
+        onToggleProductActive={async (id, active) => {
+          setCatalogProducts((prev) => prev.map((p) => (p.id === id ? { ...p, active } : p)))
+          await postAdminCatalogAction({ action: 'toggle_active', id, active }, adminPasscode)
+        }}
+        onDeleteProduct={async (id) => {
+          setCatalogProducts((prev) => prev.filter((p) => p.id !== id))
+          await postAdminCatalogAction({ action: 'delete', id }, adminPasscode)
+        }}
         onToggleFeedbackStatus={(feedbackId: string) => {
           const current = makerFeedback.find((f) => f.id === feedbackId)
           const nextStatus = current?.status === 'unread' ? 'resolved' : 'unread'
@@ -819,7 +851,7 @@ export function App() {
         onSelectProduct={(productId) => {
           setTrackedOrderId(null)
           window.history.replaceState({}, document.title, window.location.pathname)
-          const found = PRODUCTS.find((p) => p.id === productId)
+          const found = catalogProducts.find((p) => p.id === productId)
           if (found) {
             setActiveCollection(found.collection)
             setQuickViewProduct(found)
@@ -1136,7 +1168,7 @@ export function App() {
               >
                 {COLLECTIONS.map((col) => {
                   const isActive = activeCollection === col.id
-                  const count = PRODUCTS.filter((p) => p.collection === col.id).length
+                  const count = catalogProducts.filter((p) => p.collection === col.id && p.active !== false).length
                   const IconComponent =
                     col.id === 'Household'
                       ? Home
