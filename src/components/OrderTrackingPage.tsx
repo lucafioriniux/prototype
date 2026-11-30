@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
+  AlertTriangle,
   ArrowLeft,
   CheckCircle2,
   Clock,
@@ -9,9 +10,12 @@ import {
   Package,
   Printer,
   RefreshCw,
+  RotateCcw,
   Search,
+  Send,
   ShieldCheck,
   Truck,
+  X,
 } from 'lucide-react'
 import type { PrintJobStatus, PrintQueueItem, QueueBatch } from '../types'
 import { PRODUCTS } from '../data/products'
@@ -107,6 +111,54 @@ export function OrderTrackingPage({ initialOrderId, onBackToStore, onSelectProdu
   const [error, setError] = useState<string | null>(null)
   const [nowMs, setNowMs] = useState(() => Date.now())
   const [copiedTracking, setCopiedTracking] = useState(false)
+  const [supportModalType, setSupportModalType] = useState<'issue' | 'refund' | null>(null)
+  const [supportEmail, setSupportEmail] = useState('')
+  const [supportReason, setSupportReason] = useState('')
+  const [supportItemName, setSupportItemName] = useState('')
+  const [supportDetails, setSupportDetails] = useState('')
+  const [supportSubmitting, setSupportSubmitting] = useState(false)
+  const [supportError, setSupportError] = useState<string | null>(null)
+  const [supportSuccess, setSupportSuccess] = useState<'issue' | 'refund' | null>(null)
+
+  const openSupportModal = (type: 'issue' | 'refund') => {
+    setSupportModalType(type)
+    setSupportReason(type === 'refund' ? 'Cancel Before Print' : 'Fit / Tolerance Issue')
+    setSupportItemName('')
+    setSupportDetails('')
+    setSupportError(null)
+    setSupportSuccess(null)
+  }
+
+  const handleSupportSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!order || !supportModalType) return
+    setSupportSubmitting(true)
+    setSupportError(null)
+    try {
+      const res = await fetch('/api/order-support', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: supportModalType,
+          orderId: order.id,
+          customerEmail: supportEmail.trim(),
+          reason: supportReason,
+          itemName: supportItemName,
+          details: supportDetails.trim(),
+        }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setSupportError(data?.error || 'Unable to submit request. Please try again.')
+      } else {
+        setSupportSuccess(supportModalType)
+      }
+    } catch {
+      setSupportError('Network error submitting your request. Please try again.')
+    } finally {
+      setSupportSubmitting(false)
+    }
+  }
 
   const fetchOrder = async (idToFetch: string, silent = false) => {
     const cleanId = idToFetch.trim().toUpperCase()
@@ -444,9 +496,218 @@ export function OrderTrackingPage({ initialOrderId, onBackToStore, onSelectProdu
                 })}
               </div>
             </section>
+
+            {/* Order-Specific Support & Refund Actions */}
+            <section className="rounded-3xl border border-white/10 bg-zinc-900/40 p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-sm font-bold text-white">Need help with order {order.id}?</h2>
+                <p className="text-xs text-zinc-400 mt-0.5">
+                  Report a fit/shipping issue or request a refund directly for this order.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => openSupportModal('issue')}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-xs font-bold transition cursor-pointer"
+                >
+                  <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Report Issue</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openSupportModal('refund')}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-bold transition cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Request Refund</span>
+                </button>
+              </div>
+            </section>
           </>
         )}
       </main>
+
+      {/* Order-Specific Support / Refund Modal */}
+      {supportModalType && order && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="order-support-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/80 backdrop-blur-sm"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSupportModalType(null)
+          }}
+        >
+          <div className="relative w-full max-w-lg rounded-3xl bg-zinc-900 border border-white/10 shadow-2xl overflow-hidden">
+            <div className="flex items-start justify-between gap-4 p-6 border-b border-white/[0.08] bg-zinc-950/50">
+              <div>
+                <span
+                  className={`text-[11px] font-bold uppercase tracking-wider ${
+                    supportModalType === 'refund' ? 'text-rose-400' : 'text-amber-400'
+                  }`}
+                >
+                  {supportModalType === 'refund' ? 'Refund Request' : 'Order Support'} · {order.id}
+                </span>
+                <h3 id="order-support-title" className="text-lg font-extrabold text-white mt-0.5">
+                  {supportModalType === 'refund' ? 'Request a Refund' : 'Report an Issue with Your Order'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSupportModalType(null)}
+                aria-label="Close modal"
+                className="p-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            {supportSuccess ? (
+              <div className="p-6 sm:p-8 text-center space-y-4">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto">
+                  <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
+                </div>
+                <div className="space-y-1">
+                  <h4 className="text-base font-bold text-white">
+                    {supportSuccess === 'refund' ? 'Refund Request Sent' : 'Issue Reported'}
+                  </h4>
+                  <p className="text-xs text-zinc-400 leading-relaxed">
+                    Luca received your request for <strong>{order.id}</strong> and will reply to{' '}
+                    <span className="text-zinc-200 font-medium">{supportEmail}</span>.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSupportModalType(null)}
+                  className="px-5 py-2.5 rounded-xl bg-white text-zinc-950 text-xs font-bold hover:bg-zinc-200 transition cursor-pointer"
+                >
+                  Back to Order {order.id}
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleSupportSubmit} className="p-6 space-y-4">
+                <div className="space-y-1">
+                  <label htmlFor="os-email" className="text-xs font-semibold text-zinc-300 block">
+                    Your Email for Reply *
+                  </label>
+                  <input
+                    id="os-email"
+                    type="email"
+                    required
+                    value={supportEmail}
+                    onChange={(e) => setSupportEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-500"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label htmlFor="os-reason" className="text-xs font-semibold text-zinc-300 block">
+                      Reason *
+                    </label>
+                    <select
+                      id="os-reason"
+                      value={supportReason}
+                      onChange={(e) => setSupportReason(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-500"
+                    >
+                      {supportModalType === 'refund' ? (
+                        <>
+                          <option value="Cancel Before Print">Cancel Before Print</option>
+                          <option value="Part Didn't Fit">Part Didn&apos;t Fit</option>
+                          <option value="Damaged / Defective">Damaged / Defective</option>
+                          <option value="Order Never Arrived">Order Never Arrived</option>
+                          <option value="Other">Other</option>
+                        </>
+                      ) : (
+                        <>
+                          <option value="Fit / Tolerance Issue">Fit / Tolerance Issue</option>
+                          <option value="Damaged in Transit">Damaged in Transit</option>
+                          <option value="Missing or Wrong Part">Missing or Wrong Part</option>
+                          <option value="Shipping Delay">Shipping Delay</option>
+                          <option value="Other">Other</option>
+                        </>
+                      )}
+                    </select>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label htmlFor="os-item" className="text-xs font-semibold text-zinc-300 block">
+                      Affected Item
+                    </label>
+                    <select
+                      id="os-item"
+                      value={supportItemName}
+                      onChange={(e) => setSupportItemName(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-500"
+                    >
+                      <option value="">Entire Order ({order.id})</option>
+                      {order.items.map((it, i) => (
+                        <option key={i} value={`${it.productName} (${it.selectedModel})`}>
+                          {it.productName} ({it.selectedModel})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label htmlFor="os-details" className="text-xs font-semibold text-zinc-300 block">
+                    Details *
+                  </label>
+                  <textarea
+                    id="os-details"
+                    required
+                    rows={4}
+                    value={supportDetails}
+                    onChange={(e) => setSupportDetails(e.target.value)}
+                    placeholder={
+                      supportModalType === 'refund'
+                        ? 'Let Luca know why you are requesting a refund...'
+                        : 'Describe the issue so Luca can make it right...'
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-500 resize-none"
+                  />
+                </div>
+
+                {supportError && (
+                  <p className="text-xs text-rose-400 font-medium">{supportError}</p>
+                )}
+
+                <div className="flex items-center justify-end gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setSupportModalType(null)}
+                    className="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-white/5 transition cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={supportSubmitting}
+                    className={`inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer disabled:opacity-60 ${
+                      supportModalType === 'refund'
+                        ? 'bg-rose-500 hover:bg-rose-400 text-white'
+                        : 'bg-amber-400 hover:bg-amber-300 text-zinc-950'
+                    }`}
+                  >
+                    <Send className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>
+                      {supportSubmitting
+                        ? 'Sending...'
+                        : supportModalType === 'refund'
+                        ? 'Submit Refund Request'
+                        : 'Submit Issue Report'}
+                    </span>
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

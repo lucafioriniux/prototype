@@ -5,27 +5,31 @@ import type { FeedbackCategory, MakerFeedback, Product } from '../types'
 interface DirectFeedbackModalProps {
   isOpen: boolean
   onClose: () => void
-  products: Product[]
+  products?: Product[]
   onSubmitFeedback: (item: MakerFeedback) => void
 }
 
-const CATEGORIES: FeedbackCategory[] = [
-  'Product Idea / Custom Part',
-  'Fit & Tolerance Feedback',
-  'Website Experience',
-  'Order / General Question',
+const FEEDBACK_OPTIONS: { id: FeedbackCategory; label: string; hint: string }[] = [
+  {
+    id: 'Website Experience',
+    label: 'Website Experience',
+    hint: 'Share thoughts on navigation, design, or checkout.',
+  },
+  {
+    id: 'Product Idea / Custom Part',
+    label: 'New Product Idea',
+    hint: 'Pitch a new 3D-printed part or accessory for Forma.',
+  },
 ]
 
 export function DirectFeedbackModal({
   isOpen,
   onClose,
-  products,
   onSubmitFeedback,
 }: DirectFeedbackModalProps) {
-  const [category, setCategory] = useState<FeedbackCategory>('Product Idea / Custom Part')
+  const [category, setCategory] = useState<FeedbackCategory>('Website Experience')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
-  const [productName, setProductName] = useState('')
   const [message, setMessage] = useState('')
   const [submittedItem, setSubmittedItem] = useState<MakerFeedback | null>(null)
 
@@ -40,7 +44,6 @@ export function DirectFeedbackModal({
       category,
       name: name.trim(),
       email: email.trim(),
-      productName: productName || undefined,
       message: message.trim(),
       createdAt: new Date().toISOString(),
       status: 'unread',
@@ -49,7 +52,6 @@ export function DirectFeedbackModal({
     setSubmittedItem(item)
     setName('')
     setEmail('')
-    setProductName('')
     setMessage('')
   }
 
@@ -62,9 +64,7 @@ export function DirectFeedbackModal({
     ? `mailto:hello@forma3d.com?subject=${encodeURIComponent(
         `[Forma Feedback] ${submittedItem.category}`
       )}&body=${encodeURIComponent(
-        `From: ${submittedItem.name} (${submittedItem.email})${
-          submittedItem.productName ? `\nProduct: ${submittedItem.productName}` : ''
-        }\n\n${submittedItem.message}`
+        `From: ${submittedItem.name} (${submittedItem.email})\n\n${submittedItem.message}`
       )}`
     : '#'
 
@@ -73,24 +73,24 @@ export function DirectFeedbackModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="direct-feedback-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/75 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-zinc-950/80 backdrop-blur-sm overflow-y-auto animate-in fade-in duration-200"
       onClick={(e) => {
         if (e.target === e.currentTarget) handleResetAndClose()
       }}
     >
-      <div className="relative w-full max-w-lg rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-2xl overflow-hidden my-8">
+      <div className="relative w-full max-w-2xl rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-2xl overflow-hidden my-8">
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 p-6 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/40">
-          <div className="space-y-1">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
-              <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
-              Direct Maker Care • Zero Bots
+        <div className="flex items-start justify-between gap-4 p-6 sm:p-8 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/40">
+          <div className="space-y-1.5">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+              <MessageSquare className="w-4 h-4" aria-hidden="true" />
+              Forma Workshop Feedback
             </span>
-            <h3 id="direct-feedback-title" className="text-xl font-black text-zinc-900 dark:text-white">
-              Message Luca Directly
+            <h3 id="direct-feedback-title" className="text-2xl font-black text-zinc-900 dark:text-white">
+              Share Feedback or Pitch a Part
             </h3>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Have a custom part request, tolerance feedback, or site suggestion? It goes straight to my workshop inbox.
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">
+              Help shape the website or suggest a new product idea. (For order issues or refunds, use your live order tracking page.)
             </p>
           </div>
           <button
@@ -135,32 +135,33 @@ export function DirectFeedbackModal({
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="p-6 space-y-4">
-            {/* Topic Pills */}
-            <div className="space-y-1.5">
+          <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-5">
+            {/* Topic Pills (Strictly Website Experience or New Product Idea) */}
+            <div className="space-y-2">
               <label className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 block">
-                Topic
+                What is this about?
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {CATEGORIES.map((cat) => (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {FEEDBACK_OPTIONS.map((opt) => (
                   <button
-                    key={cat}
+                    key={opt.id}
                     type="button"
-                    onClick={() => setCategory(cat)}
-                    className={`px-3 py-2 rounded-xl text-xs font-semibold text-left border transition cursor-pointer ${
-                      category === cat
+                    onClick={() => setCategory(opt.id)}
+                    className={`p-4 rounded-2xl text-left border transition cursor-pointer ${
+                      category === opt.id
                         ? 'bg-cyan-500/15 border-cyan-500 text-cyan-700 dark:text-cyan-300'
-                        : 'bg-zinc-50 dark:bg-zinc-800/60 border-zinc-200 dark:border-zinc-700/80 text-zinc-600 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-zinc-600'
+                        : 'bg-zinc-50 dark:bg-zinc-800/60 border-zinc-200 dark:border-zinc-700/80 text-zinc-700 dark:text-zinc-200 hover:border-zinc-300 dark:hover:border-zinc-600'
                     }`}
                   >
-                    {cat}
+                    <span className="block text-sm font-bold">{opt.label}</span>
+                    <span className="block text-xs text-zinc-500 dark:text-zinc-400 mt-1">{opt.hint}</span>
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
                 <label htmlFor="fb-name" className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block">
                   Your Name *
                 </label>
@@ -171,10 +172,10 @@ export function DirectFeedbackModal({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Alex Rivera"
-                  className="w-full px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                  className="w-full px-4 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
                 />
               </div>
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label htmlFor="fb-email" className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block">
                   Email for Reply *
                 </label>
@@ -185,42 +186,27 @@ export function DirectFeedbackModal({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="alex@example.com"
-                  className="w-full px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                  className="w-full px-4 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
                 />
               </div>
             </div>
 
-            <div className="space-y-1">
-              <label htmlFor="fb-product" className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block">
-                Related Product (Optional)
-              </label>
-              <select
-                id="fb-product"
-                value={productName}
-                onChange={(e) => setProductName(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
-              >
-                <option value="">General / Not specific to one item</option>
-                {products.map((p) => (
-                  <option key={p.id} value={p.name}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <label htmlFor="fb-message" className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block">
-                Message *
+                {category === 'Product Idea / Custom Part' ? 'Describe Your Product Idea *' : 'Website Feedback *'}
               </label>
               <textarea
                 id="fb-message"
                 required
-                rows={4}
+                rows={5}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Tell me what you'd like built, how a part fit, or how I can improve Forma..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500 resize-none"
+                placeholder={
+                  category === 'Product Idea / Custom Part'
+                    ? 'What part or accessory would make your desk, workshop, gaming setup, or travel easier?'
+                    : 'Tell me what worked well or what feels confusing on the Forma website...'
+                }
+                className="w-full px-4 py-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500 resize-none"
               />
             </div>
 
@@ -228,15 +214,15 @@ export function DirectFeedbackModal({
               <button
                 type="button"
                 onClick={handleResetAndClose}
-                className="px-4 py-2.5 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition cursor-pointer"
+                className="px-5 py-2.5 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-zinc-950 text-xs font-extrabold shadow-md transition cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-zinc-950 text-sm font-extrabold shadow-md transition cursor-pointer"
               >
-                <Send className="w-3.5 h-3.5" aria-hidden="true" />
+                <Send className="w-4 h-4" aria-hidden="true" />
                 <span>Send to Luca</span>
               </button>
             </div>
