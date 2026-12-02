@@ -368,6 +368,8 @@ export function App() {
   const [selectedColor, setSelectedColor] = useState<FilamentColor>(FILAMENT_COLORS[0])
   const [selectedInfill, setSelectedInfill] = useState<InfillOption>(INFILL_OPTIONS[0])
   const [customQuantity, setCustomQuantity] = useState(1)
+  // Per-product color selection for individual DeWalt catalog items (Matte Black / DeWalt Yellow)
+  const [selectedCatalogColors, setSelectedCatalogColors] = useState<Record<string, FilamentColor>>({})
 
   // Cart state
   const [cart, setCart] = useState<CartItem[]>([
@@ -557,13 +559,16 @@ export function App() {
   // Feature flag: set true to re-enable filament color, material & strength customization (e.g. brand-matched colors)
   const ENABLE_CUSTOMIZER = false
 
-  // Direct Add to Cart with standard workshop spec (used when customizer is disabled)
+  // Direct Add to Cart with standard workshop spec (used when full customizer is disabled)
   const handleQuickAddToCart = (product: Product) => {
     const defaultMaterial =
       MATERIALS.find(
         (m) => m.code === product.printSpecs.recommendedMaterial || m.name === product.printSpecs.recommendedMaterial
       ) || MATERIALS[0]
-    const defaultColor = FILAMENT_COLORS[0]
+    const chosenColor =
+      product.category === 'Wall System Kits'
+        ? FILAMENT_COLORS[0]
+        : (selectedCatalogColors[product.id] || FILAMENT_COLORS[0])
     const defaultInfill = INFILL_OPTIONS[0]
     const modelForCart =
       product.collection === 'Household'
@@ -571,7 +576,9 @@ export function App() {
         : (product.compatibleModels[0] || 'Universal Standard')
 
     setCart((prev) => {
-      const existing = prev.find((item) => item.productId === product.id)
+      const existing = prev.find(
+        (item) => item.productId === product.id && item.color.id === chosenColor.id
+      )
       if (existing) {
         return prev.map((item) =>
           item.cartId === existing.cartId
@@ -584,7 +591,7 @@ export function App() {
         productId: product.id,
         product,
         material: defaultMaterial,
-        color: defaultColor,
+        color: chosenColor,
         infill: defaultInfill,
         selectedModel: modelForCart,
         quantity: 1,
@@ -1762,6 +1769,44 @@ export function App() {
                               <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed line-clamp-2">
                                 {product.summary}
                               </p>
+
+                              {/* DeWalt Color Selector (Black / Yellow) */}
+                              <div className="pt-1.5 flex items-center justify-between gap-2">
+                                <span className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+                                  Color:
+                                </span>
+                                <div className="flex items-center gap-1.5" role="group" aria-label={`Select color for ${product.name}`}>
+                                  {FILAMENT_COLORS.map((col) => {
+                                    const activeColor = selectedCatalogColors[product.id] || FILAMENT_COLORS[0]
+                                    const isSelected = activeColor.id === col.id
+                                    return (
+                                      <button
+                                        key={col.id}
+                                        type="button"
+                                        onClick={() =>
+                                          setSelectedCatalogColors((prev) => ({
+                                            ...prev,
+                                            [product.id]: col,
+                                          }))
+                                        }
+                                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${
+                                          isSelected
+                                            ? 'border-amber-500 bg-amber-500/10 text-zinc-900 dark:text-white shadow-xs'
+                                            : 'border-zinc-200 dark:border-zinc-700/80 text-zinc-600 dark:text-zinc-400 hover:border-zinc-400 dark:hover:border-zinc-500'
+                                        }`}
+                                        aria-pressed={isSelected}
+                                      >
+                                        <span
+                                          className="w-2.5 h-2.5 rounded-full border border-black/15 shrink-0"
+                                          style={{ backgroundColor: col.hex }}
+                                          aria-hidden="true"
+                                        />
+                                        <span>{col.name}</span>
+                                      </button>
+                                    )
+                                  })}
+                                </div>
+                              </div>
                             </div>
                           </div>
 
@@ -2196,6 +2241,51 @@ export function App() {
                                 {quickViewProduct.description}
                               </p>
                             </div>
+
+                            {/* DeWalt Color Selector in Quick View (for individual catalog items) */}
+                            {quickViewProduct.category !== 'Wall System Kits' && (
+                              <div className="space-y-2.5 pt-1">
+                                <div className="flex items-center justify-between">
+                                  <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                    Finish Color (DeWalt 20V MAX)
+                                  </h4>
+                                  <span className="text-xs font-semibold text-amber-600 dark:text-amber-400">
+                                    {(selectedCatalogColors[quickViewProduct.id] || FILAMENT_COLORS[0]).name}
+                                  </span>
+                                </div>
+                                <div className="grid grid-cols-2 gap-2.5">
+                                  {FILAMENT_COLORS.map((col) => {
+                                    const activeColor = selectedCatalogColors[quickViewProduct.id] || FILAMENT_COLORS[0]
+                                    const isSelected = activeColor.id === col.id
+                                    return (
+                                      <button
+                                        key={col.id}
+                                        type="button"
+                                        onClick={() =>
+                                          setSelectedCatalogColors((prev) => ({
+                                            ...prev,
+                                            [quickViewProduct.id]: col,
+                                          }))
+                                        }
+                                        className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border text-left transition cursor-pointer ${
+                                          isSelected
+                                            ? 'border-amber-500 bg-amber-500/10 text-zinc-900 dark:text-white shadow-xs'
+                                            : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-zinc-600'
+                                        }`}
+                                        aria-pressed={isSelected}
+                                      >
+                                        <span
+                                          className="w-4 h-4 rounded-full border border-black/15 shrink-0"
+                                          style={{ backgroundColor: col.hex }}
+                                          aria-hidden="true"
+                                        />
+                                        <span className="text-xs font-bold">{col.name}</span>
+                                      </button>
+                                    )
+                                  })}
+                                </div>
+                              </div>
+                            )}
 
                             {/* Key Features (2-Column Grid) */}
                             {quickViewProduct.features && quickViewProduct.features.length > 0 && (
@@ -2890,12 +2980,14 @@ export function App() {
                       </button>
                     </div>
 
-                    {/* Material & Color Specs Chips (shown only when customizer is enabled) */}
-                    {ENABLE_CUSTOMIZER && (
+                    {/* Color Chip for individual items (and full specs when customizer is enabled) */}
+                    {(ENABLE_CUSTOMIZER || item.product.category !== 'Wall System Kits') && (
                       <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
-                        <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-700/80 font-medium text-zinc-700 dark:text-zinc-300">
-                          {item.material.name}
-                        </span>
+                        {ENABLE_CUSTOMIZER && (
+                          <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-700/80 font-medium text-zinc-700 dark:text-zinc-300">
+                            {item.material.name}
+                          </span>
+                        )}
                         <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-700/80 font-medium text-zinc-700 dark:text-zinc-300 flex items-center gap-1">
                           <span
                             className="w-2.5 h-2.5 rounded-full inline-block border border-black/10"
@@ -2904,9 +2996,11 @@ export function App() {
                           />
                           {item.color.name}
                         </span>
-                        <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-700/80 font-medium text-zinc-700 dark:text-zinc-300">
-                          {item.infill.name}
-                        </span>
+                        {ENABLE_CUSTOMIZER && (
+                          <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-700/80 font-medium text-zinc-700 dark:text-zinc-300">
+                            {item.infill.name}
+                          </span>
+                        )}
                       </div>
                     )}
 
