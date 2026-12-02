@@ -1244,26 +1244,16 @@ export function App() {
             aria-labelledby="starter-kits-heading"
             className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 sm:p-10 lg:p-12 space-y-8 shadow-xs"
           >
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-              <div className="max-w-2xl space-y-2">
-                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-bold tracking-wider uppercase">
-                  Wall System Kits · DeWalt 20V MAX
-                </span>
-                <h2 id="starter-kits-heading" className="text-3xl sm:text-4xl font-black tracking-tight text-zinc-900 dark:text-white">
-                  Start with the space you have.
-                </h2>
-                <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400">
-                  Begin with a 4-panel Small kit or outfit a full wall. Every kit includes independent base panels, required structural mounting hardware, and two spare non-structural attachment components.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsFeedbackOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 text-xs font-bold hover:opacity-90 transition cursor-pointer shrink-0"
-              >
-                <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Request Kit Updates</span>
-              </button>
+            <div className="max-w-2xl space-y-2">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-bold tracking-wider uppercase">
+                Wall System Kits · DeWalt 20V MAX
+              </span>
+              <h2 id="starter-kits-heading" className="text-3xl sm:text-4xl font-black tracking-tight text-zinc-900 dark:text-white">
+                Start with the space you have.
+              </h2>
+              <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400">
+                Begin with a 4-panel Small kit or outfit a full wall. Every kit includes independent base panels, required structural mounting hardware, and two spare non-structural attachment components.
+              </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
