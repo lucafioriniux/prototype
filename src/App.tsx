@@ -1219,32 +1219,69 @@ export function App() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
-                { size: 'Small', panels: '4 Panels', note: 'Compact starter footprint for drills and daily drivers.' },
-                { size: 'Medium', panels: '6 Panels', note: 'Balanced wall setup for core tools and batteries.' },
-                { size: 'Large', panels: '8 Panels', note: 'Full workbench span with room for saws and chargers.' },
-                { size: 'Extra Large', panels: '12 Panels', note: 'Dedicated workshop wall for complete tool ecosystems.' },
+                {
+                  size: 'Small',
+                  panels: '4 Panels',
+                  tier: 'Entry-level starter',
+                  price: '$49.99',
+                  perPanel: '$12.50 / panel',
+                  highlight: false,
+                },
+                {
+                  size: 'Medium',
+                  panels: '6 Panels',
+                  tier: 'Best overall value',
+                  price: '$69.99',
+                  perPanel: '$11.67 / panel',
+                  highlight: true,
+                },
+                {
+                  size: 'Large',
+                  panels: '8 Panels',
+                  tier: 'Expanded workshop',
+                  price: '$89.99',
+                  perPanel: '$11.25 / panel',
+                  highlight: false,
+                },
+                {
+                  size: 'Extra Large',
+                  panels: '12 Panels',
+                  tier: 'Complete wall setup',
+                  price: '$119.99',
+                  perPanel: '$10.00 / panel',
+                  highlight: false,
+                },
               ].map((kit) => (
                 <div
                   key={kit.size}
-                  className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 p-5 flex flex-col justify-between gap-4"
+                  className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 ${
+                    kit.highlight
+                      ? 'border-amber-500/60 bg-amber-500/[0.04] dark:bg-amber-500/[0.06] shadow-md'
+                      : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60'
+                  }`}
                 >
-                  <div className="space-y-2">
+                  <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-lg font-extrabold text-zinc-900 dark:text-white">{kit.size}</span>
                       <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
                         {kit.panels}
                       </span>
                     </div>
-                    <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">{kit.note}</p>
-                    <ul className="text-[11px] text-zinc-500 dark:text-zinc-400 space-y-1 pt-1">
+                    <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">{kit.tier}</p>
+                    <ul className="text-[11px] text-zinc-500 dark:text-zinc-400 space-y-1 pt-0.5">
                       <li>• {kit.panels.toLowerCase()} (independent mount)</li>
                       <li>• Required wall mounting hardware</li>
                       <li>• 2 spare non-structural attachment parts</li>
                     </ul>
                   </div>
-                  <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
-                    <span className="text-[11px] font-semibold text-zinc-500">Pricing TBA</span>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+                  <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 flex items-baseline justify-between gap-2">
+                    <div>
+                      <span className="text-xl font-black text-zinc-900 dark:text-white">{kit.price}</span>
+                      <span className="block text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+                        {kit.perPanel}
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
                       In Development
                     </span>
                   </div>
@@ -1257,7 +1294,7 @@ export function App() {
                 <strong className="text-zinc-900 dark:text-white">Planned Expansion Products:</strong> Individual base panels, multi-panel expansion packs, individual tool holders, and accessory storage.
               </span>
               <span className="text-[11px] text-zinc-500 shrink-0">
-                Specs &amp; pricing finalized post-validation
+                Final specs subject to prototyping validation
               </span>
             </div>
           </section>
