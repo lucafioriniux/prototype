@@ -19,10 +19,7 @@ import {
   Box,
   Cpu,
   RotateCcw,
-  Home,
   Wrench,
-  Gamepad2,
-  Compass,
   Star,
   Eye,
   Pencil,
@@ -1313,73 +1310,7 @@ export function App() {
                 </div>
               </div>
 
-              {/* 4-way Tactile Collection Switcher Tabs */}
-              <div
-                role="tablist"
-                aria-label="Product collections"
-                className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 p-2 rounded-2xl bg-white/70 dark:bg-zinc-900/80 backdrop-blur-md border border-zinc-200/80 dark:border-zinc-800/80 shadow-inner"
-              >
-                {COLLECTIONS.map((col) => {
-                  const isActive = activeCollection === col.id
-                  const count = catalogProducts.filter((p) => p.collection === col.id && p.active !== false).length
-                  const IconComponent =
-                    col.id === 'Household'
-                      ? Home
-                      : col.id === 'Workshop'
-                      ? Wrench
-                      : col.id === 'Gaming'
-                      ? Gamepad2
-                      : Compass
-
-                  return (
-                    <button
-                      key={col.id}
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => {
-                        setActiveCollection(col.id)
-                        setSelectedSubcategory('all')
-                      }}
-                      className={`group relative flex items-center gap-3 p-3 sm:p-3.5 rounded-xl transition-all duration-200 cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
-                        isActive
-                          ? activeTheme.tabActive
-                          : activeTheme.tabInactive
-                      }`}
-                    >
-                      <div
-                        className={`p-2 rounded-lg transition-colors ${
-                          isActive
-                            ? activeTheme.tabActiveIcon
-                            : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white'
-                        }`}
-                      >
-                        <IconComponent className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="font-bold text-xs sm:text-sm truncate">
-                            {col.label}
-                          </span>
-                          <span
-                            className={`text-[10px] px-1.5 py-0.5 rounded-full font-semibold ${
-                              isActive
-                                ? activeTheme.tabActiveCount
-                                : 'bg-zinc-200/80 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400'
-                            }`}
-                          >
-                            {count}
-                          </span>
-                        </div>
-                        <p className="text-[11px] opacity-80 truncate hidden sm:block">
-                          {col.id === 'Household' ? 'Home & Living' : col.headline.replace(/^Rugged |^Battlestation & |^Automotive & /, '')}
-                        </p>
-                      </div>
-                    </button>
-                  )
-                })}
-              </div>
-
-              {/* Filter, Search & Compatibility Control Bar */}
+              {/* Filter & Sort Control Bar */}
               <div
                 aria-labelledby="catalog-controls-heading"
                 className={`rounded-2xl p-4 sm:p-6 border backdrop-blur-sm shadow-xs space-y-4 transition-colors duration-300 ${activeTheme.controlBg} ${activeTheme.controlBorder}`}
