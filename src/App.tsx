@@ -55,6 +55,7 @@ import {
   FILAMENT_COLORS,
   INFILL_OPTIONS,
   PRODUCTS,
+  WALL_SYSTEM_KITS,
   COLLECTIONS
 } from './data/products'
 import { Logo } from './components/Logo'
@@ -1198,7 +1199,7 @@ export function App() {
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div className="max-w-2xl space-y-2">
                 <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-bold tracking-wider uppercase">
-                  Wall System Kits · In Development
+                  Wall System Kits · DeWalt 20V MAX
                 </span>
                 <h2 id="starter-kits-heading" className="text-3xl sm:text-4xl font-black tracking-tight text-zinc-900 dark:text-white">
                   Start with the space you have.
@@ -1217,76 +1218,157 @@ export function App() {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {[
-                {
-                  size: 'Small',
-                  panels: '4 Panels',
-                  tier: 'Entry-level starter',
-                  price: '$49.99',
-                  perPanel: '$12.50 / panel',
-                  highlight: false,
-                },
-                {
-                  size: 'Medium',
-                  panels: '6 Panels',
-                  tier: 'Best overall value',
-                  price: '$69.99',
-                  perPanel: '$11.67 / panel',
-                  highlight: true,
-                },
-                {
-                  size: 'Large',
-                  panels: '8 Panels',
-                  tier: 'Expanded workshop',
-                  price: '$89.99',
-                  perPanel: '$11.25 / panel',
-                  highlight: false,
-                },
-                {
-                  size: 'Extra Large',
-                  panels: '12 Panels',
-                  tier: 'Complete wall setup',
-                  price: '$119.99',
-                  perPanel: '$10.00 / panel',
-                  highlight: false,
-                },
-              ].map((kit) => (
-                <div
-                  key={kit.size}
-                  className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 ${
-                    kit.highlight
-                      ? 'border-amber-500/60 bg-amber-500/[0.04] dark:bg-amber-500/[0.06] shadow-md'
-                      : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60'
-                  }`}
-                >
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-lg font-extrabold text-zinc-900 dark:text-white">{kit.size}</span>
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
-                        {kit.panels}
-                      </span>
-                    </div>
-                    <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">{kit.tier}</p>
-                    <ul className="text-[11px] text-zinc-500 dark:text-zinc-400 space-y-1 pt-0.5">
-                      <li>• {kit.panels.toLowerCase()} (independent mount)</li>
-                      <li>• Required wall mounting hardware</li>
-                      <li>• 2 spare non-structural attachment parts</li>
-                    </ul>
-                  </div>
-                  <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 flex items-baseline justify-between gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {WALL_SYSTEM_KITS.map((kit) => {
+                const liveRating = getLiveProductRating(kit, userReviews)
+                const isHighlight = kit.id === 'wall-system-kit-medium'
+                const perPanelLabel =
+                  kit.id === 'wall-system-kit-small'
+                    ? '$12.50 / panel'
+                    : kit.id === 'wall-system-kit-medium'
+                    ? '$11.67 / panel'
+                    : kit.id === 'wall-system-kit-large'
+                    ? '$11.25 / panel'
+                    : '$10.00 / panel'
+                return (
+                  <div
+                    key={kit.id}
+                    className={`flex flex-col justify-between rounded-2xl border overflow-hidden shadow-xs hover:shadow-lg transition-all duration-200 ${
+                      isHighlight
+                        ? 'border-amber-500/70 bg-amber-500/[0.04] dark:bg-amber-500/[0.06] shadow-md hover:border-amber-500'
+                        : 'border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 hover:border-amber-500/60 dark:hover:border-amber-500/50'
+                    }`}
+                  >
                     <div>
-                      <span className="text-xl font-black text-zinc-900 dark:text-white">{kit.price}</span>
-                      <span className="block text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
-                        {kit.perPanel}
-                      </span>
+                      {/* Kit Preview Header Image with Quick View Trigger */}
+                      <div
+                        onClick={() => {
+                          setQuickViewTab('overview')
+                          setQuickViewImageIndex(0)
+                          setReviewPhotos([])
+                          setReviewSubmitted(false)
+                          setQuickViewProduct(kit)
+                        }}
+                        className="relative h-44 bg-zinc-900 overflow-hidden group/img cursor-pointer"
+                        title={`Click to preview ${kit.name}`}
+                      >
+                        <img
+                          src={kit.imageUrl.startsWith('http') ? kit.imageUrl : `${import.meta.env.BASE_URL}${kit.imageUrl}`}
+                          alt={kit.name}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover/img:scale-105"
+                          loading="lazy"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/60 via-transparent to-transparent pointer-events-none" />
+
+                        {kit.badge && (
+                          <div className="absolute top-3 left-3 z-10">
+                            <span
+                              className={`px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase shadow-md backdrop-blur-xs ${
+                                isHighlight
+                                  ? 'bg-amber-500 text-zinc-950'
+                                  : 'bg-zinc-900/90 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                              }`}
+                            >
+                              {kit.badge}
+                            </span>
+                          </div>
+                        )}
+
+                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/img:opacity-100 transition-opacity duration-200 bg-zinc-950/30 backdrop-blur-[2px]">
+                          <span className="px-3.5 py-2 rounded-xl bg-white/95 dark:bg-zinc-900/95 text-zinc-900 dark:text-white text-xs font-bold shadow-lg flex items-center gap-1.5 transform translate-y-1 group-hover/img:translate-y-0 transition-transform">
+                            <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                            Quick View
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Kit Body */}
+                      <div className="p-5 space-y-2.5">
+                        <div>
+                          <h3
+                            onClick={() => {
+                              setQuickViewTab('overview')
+                              setQuickViewImageIndex(0)
+                              setReviewPhotos([])
+                              setReviewSubmitted(false)
+                              setQuickViewProduct(kit)
+                            }}
+                            className="font-bold text-base text-zinc-900 dark:text-white leading-snug cursor-pointer hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
+                            title={`View details for ${kit.name}`}
+                          >
+                            {kit.name}
+                          </h3>
+                          {kit.subCollection && (
+                            <p className="text-xs font-semibold text-amber-600 dark:text-amber-400 mt-0.5">
+                              {kit.subCollection}
+                            </p>
+                          )}
+                        </div>
+
+                        {/* Amazon-Style Rating Stars (Click to read/write reviews) */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setQuickViewTab('reviews')
+                            setQuickViewImageIndex(0)
+                            setReviewPhotos([])
+                            setReviewSubmitted(false)
+                            setQuickViewProduct(kit)
+                          }}
+                          className="flex items-center gap-1.5 pt-0.5 hover:opacity-80 transition cursor-pointer text-left"
+                          title="Read or write customer reviews"
+                        >
+                          <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                            {liveRating.rating.toFixed(1)}
+                          </span>
+                          <div className="flex items-center text-amber-400" aria-label={`${liveRating.rating} out of 5 stars`}>
+                            {[1, 2, 3, 4, 5].map((star) => (
+                              <Star
+                                key={star}
+                                className={`w-3.5 h-3.5 ${
+                                  star <= Math.round(liveRating.rating)
+                                    ? 'fill-amber-400 text-amber-400'
+                                    : 'fill-zinc-200 dark:fill-zinc-700 text-zinc-300 dark:text-zinc-600'
+                                }`}
+                                aria-hidden="true"
+                              />
+                            ))}
+                          </div>
+                          <span className="text-zinc-500 dark:text-zinc-400 text-[11px] font-medium underline-offset-2 hover:underline">
+                            ({liveRating.count.toLocaleString()})
+                          </span>
+                        </button>
+
+                        <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed line-clamp-2">
+                          {kit.summary}
+                        </p>
+                      </div>
                     </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
-                      In Development
-                    </span>
+
+                    {/* Kit Card Footer */}
+                    <div className="p-5 pt-3 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between gap-3">
+                      <div>
+                        <span className="text-lg font-extrabold text-zinc-900 dark:text-white block leading-tight">
+                          ${kit.basePrice.toFixed(2)}
+                        </span>
+                        <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+                          {perPanelLabel}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleOpenCustomizer(kit)}
+                        className={`flex-1 py-2.5 px-3.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${COLLECTION_THEMES.Workshop.cardCta}`}
+                        aria-label={`Configure and order ${kit.name}`}
+                      >
+                        <ShoppingCart className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>Add to Cart</span>
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
 
             <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/40 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-600 dark:text-zinc-400">
