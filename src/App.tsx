@@ -554,6 +554,47 @@ export function App() {
     }
   }, [quickViewProduct, customizingProduct])
 
+  // Feature flag: set true to re-enable filament color, material & strength customization (e.g. brand-matched colors)
+  const ENABLE_CUSTOMIZER = false
+
+  // Direct Add to Cart with standard workshop spec (used when customizer is disabled)
+  const handleQuickAddToCart = (product: Product) => {
+    const defaultMaterial =
+      MATERIALS.find(
+        (m) => m.code === product.printSpecs.recommendedMaterial || m.name === product.printSpecs.recommendedMaterial
+      ) || MATERIALS[0]
+    const defaultColor = FILAMENT_COLORS[0]
+    const defaultInfill = INFILL_OPTIONS[0]
+    const modelForCart =
+      product.collection === 'Household'
+        ? (selectedModel === 'All Models' ? 'Dyson V15 Detect' : selectedModel)
+        : (product.compatibleModels[0] || 'Universal Standard')
+
+    setCart((prev) => {
+      const existing = prev.find((item) => item.productId === product.id)
+      if (existing) {
+        return prev.map((item) =>
+          item.cartId === existing.cartId
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        )
+      }
+      const newItem: CartItem = {
+        cartId: `cart-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+        productId: product.id,
+        product,
+        material: defaultMaterial,
+        color: defaultColor,
+        infill: defaultInfill,
+        selectedModel: modelForCart,
+        quantity: 1,
+        unitPrice: product.basePrice,
+      }
+      return [newItem, ...prev]
+    })
+    setIsCartOpen(true)
+  }
+
   // Open customizer for a specific product
   const handleOpenCustomizer = (product: Product) => {
     setEditingCartItemId(null)
@@ -1358,9 +1399,9 @@ export function App() {
 
                       <button
                         type="button"
-                        onClick={() => handleOpenCustomizer(kit)}
+                        onClick={() => (ENABLE_CUSTOMIZER ? handleOpenCustomizer(kit) : handleQuickAddToCart(kit))}
                         className={`flex-1 py-2.5 px-3.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${COLLECTION_THEMES.Workshop.cardCta}`}
-                        aria-label={`Configure and order ${kit.name}`}
+                        aria-label={`Add ${kit.name} to cart`}
                       >
                         <ShoppingCart className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>Add to Cart</span>
@@ -1727,19 +1768,21 @@ export function App() {
                           {/* Product Card Footer */}
                           <div className="p-5 pt-3 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between gap-3">
                             <div>
-                              <span className="text-[10px] text-zinc-500 uppercase font-semibold block">Base Price</span>
+                              <span className="text-[10px] text-zinc-500 uppercase font-semibold block">
+                                {ENABLE_CUSTOMIZER ? 'Base Price' : 'Price'}
+                              </span>
                               <span className="text-lg font-extrabold text-zinc-900 dark:text-white">
                                 ${product.basePrice.toFixed(2)}
                               </span>
                             </div>
 
                             <button
-                              onClick={() => handleOpenCustomizer(product)}
-                              className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition focus-visible:outline-none focus-visible:ring-2 ${activeTheme.cardCta}`}
-                              aria-label={`Configure and order ${product.name}`}
+                              onClick={() => (ENABLE_CUSTOMIZER ? handleOpenCustomizer(product) : handleQuickAddToCart(product))}
+                              className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${activeTheme.cardCta}`}
+                              aria-label={`Add ${product.name} to cart`}
                             >
                               <ShoppingCart className="w-3.5 h-3.5" aria-hidden="true" />
-                              Configure & Order
+                              {ENABLE_CUSTOMIZER ? 'Configure & Order' : 'Add to Cart'}
                             </button>
                           </div>
                         </article>
@@ -2138,7 +2181,9 @@ export function App() {
                                 ${quickViewProduct.basePrice.toFixed(2)}
                               </span>
                               <span className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
-                                Base price • Choose color, environment & strength next
+                                {ENABLE_CUSTOMIZER
+                                  ? 'Base price • Choose color, environment & strength next'
+                                  : 'Standard workshop specification • Ready to order'}
                               </span>
                             </div>
 
@@ -2403,7 +2448,9 @@ export function App() {
             <div className="shrink-0 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 px-4 sm:px-8 py-4">
               <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-zinc-500 block">Base Price</span>
+                  <span className="text-[10px] uppercase font-bold text-zinc-500 block">
+                    {ENABLE_CUSTOMIZER ? 'Base Price' : 'Price'}
+                  </span>
                   <span className="text-xl font-black text-zinc-900 dark:text-white">
                     ${quickViewProduct.basePrice.toFixed(2)}
                   </span>
@@ -2419,12 +2466,16 @@ export function App() {
                     onClick={() => {
                       const prod = quickViewProduct
                       setQuickViewProduct(null)
-                      handleOpenCustomizer(prod)
+                      if (ENABLE_CUSTOMIZER) {
+                        handleOpenCustomizer(prod)
+                      } else {
+                        handleQuickAddToCart(prod)
+                      }
                     }}
                     className={`py-3 px-6 sm:px-8 rounded-xl font-bold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${COLLECTION_THEMES[quickViewProduct.collection].cardCta}`}
                   >
                     <ShoppingCart className="w-4 h-4" aria-hidden="true" />
-                    <span>Configure & Order</span>
+                    <span>{ENABLE_CUSTOMIZER ? 'Configure & Order' : 'Add to Cart'}</span>
                   </button>
                 </div>
               </div>
@@ -2436,7 +2487,7 @@ export function App() {
       {/* ======================================================== */}
       {/* BOTTOM DRAWER: 3D PRINT CUSTOMIZER (75% VIEWPORT)        */}
       {/* ======================================================== */}
-      {customizingProduct && (
+      {ENABLE_CUSTOMIZER && customizingProduct && (
         <div
           role="dialog"
           aria-modal="true"
@@ -2800,9 +2851,13 @@ export function App() {
                 cart.map((item) => (
                   <div
                     key={item.cartId}
-                    onClick={() => handleEditCartItem(item)}
-                    className="group/cartitem p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-800/40 space-y-2.5 shadow-xs hover:border-cyan-500/60 dark:hover:border-cyan-500/50 hover:shadow-md transition cursor-pointer"
-                    title={`Click to edit configuration for ${item.product.name}`}
+                    onClick={ENABLE_CUSTOMIZER ? () => handleEditCartItem(item) : undefined}
+                    className={`group/cartitem p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-800/40 space-y-2.5 shadow-xs transition ${
+                      ENABLE_CUSTOMIZER
+                        ? 'hover:border-cyan-500/60 dark:hover:border-cyan-500/50 hover:shadow-md cursor-pointer'
+                        : ''
+                    }`}
+                    title={ENABLE_CUSTOMIZER ? `Click to edit configuration for ${item.product.name}` : undefined}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
@@ -2813,10 +2868,14 @@ export function App() {
                           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
                             <Check className="w-3 h-3" aria-hidden="true" /> Fit: {item.selectedModel}
                           </span>
-                          <span className="text-zinc-300 dark:text-zinc-700">•</span>
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-cyan-600 dark:text-cyan-400">
-                            <Pencil className="w-2.5 h-2.5" aria-hidden="true" /> Edit
-                          </span>
+                          {ENABLE_CUSTOMIZER && (
+                            <>
+                              <span className="text-zinc-300 dark:text-zinc-700">•</span>
+                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-cyan-600 dark:text-cyan-400">
+                                <Pencil className="w-2.5 h-2.5" aria-hidden="true" /> Edit
+                              </span>
+                            </>
+                          )}
                         </div>
                       </div>
                       <button
@@ -2831,23 +2890,25 @@ export function App() {
                       </button>
                     </div>
 
-                    {/* Material & Color Specs Chips */}
-                    <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
-                      <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-700/80 font-medium text-zinc-700 dark:text-zinc-300">
-                        {item.material.name}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-700/80 font-medium text-zinc-700 dark:text-zinc-300 flex items-center gap-1">
-                        <span
-                          className="w-2.5 h-2.5 rounded-full inline-block border border-black/10"
-                          style={{ backgroundColor: item.color.hex }}
-                          aria-hidden="true"
-                        />
-                        {item.color.name}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-700/80 font-medium text-zinc-700 dark:text-zinc-300">
-                        {item.infill.name}
-                      </span>
-                    </div>
+                    {/* Material & Color Specs Chips (shown only when customizer is enabled) */}
+                    {ENABLE_CUSTOMIZER && (
+                      <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+                        <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-700/80 font-medium text-zinc-700 dark:text-zinc-300">
+                          {item.material.name}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-700/80 font-medium text-zinc-700 dark:text-zinc-300 flex items-center gap-1">
+                          <span
+                            className="w-2.5 h-2.5 rounded-full inline-block border border-black/10"
+                            style={{ backgroundColor: item.color.hex }}
+                            aria-hidden="true"
+                          />
+                          {item.color.name}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-700/80 font-medium text-zinc-700 dark:text-zinc-300">
+                          {item.infill.name}
+                        </span>
+                      </div>
+                    )}
 
                     {/* Quantity & Subtotal */}
                     <div
