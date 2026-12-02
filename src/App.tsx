@@ -32,6 +32,7 @@ import { Hero3DViewer } from './components/Hero3DViewer'
 import { InteractiveTiltCard } from './components/InteractiveTiltCard'
 import { AdminPrintQueue } from './components/AdminPrintQueue'
 import { OrderTrackingPage } from './components/OrderTrackingPage'
+import { WallSystemCardStack } from './components/WallSystemCardStack'
 import { DirectFeedbackModal } from './components/DirectFeedbackModal'
 import { PolicyPages, type PolicyPageId } from './components/PolicyPages'
 import type {
@@ -1128,6 +1129,9 @@ export function App() {
                 Forma brings your workshop organization together through a consistent modular wall system. Independently mounted panels create a flexible foundation for tool-specific holders and accessories. Start with the space you have. Add to it when you need more.
               </p>
             </div>
+
+            {/* Interactive Woodworking Shop Card-Stack Showcase (Small / Medium / Large / XL) */}
+            <WallSystemCardStack />
 
             {/* 4-Part Architecture Breakdown */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
