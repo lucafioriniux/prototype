@@ -19,9 +19,6 @@ import {
   Box,
   Cpu,
   RotateCcw,
-  UserCheck,
-  HeartHandshake,
-  Gauge,
   Home,
   Wrench,
   Gamepad2,
@@ -220,7 +217,7 @@ export function App() {
   })
 
   // Collection and Dyson Model Filter state
-  const [activeCollection, setActiveCollection] = useState<ProductCollection>('Household')
+  const [activeCollection, setActiveCollection] = useState<ProductCollection>('Workshop')
   const activeTheme = COLLECTION_THEMES[activeCollection]
   const [selectedSubcategory, setSelectedSubcategory] = useState<string>('all')
   const [selectedModel, setSelectedModel] = useState<DysonModel>('Dyson V15 Detect')
@@ -919,21 +916,42 @@ export function App() {
           <Logo size="md" showTagline={false} tone="light" />
 
           {/* Center Minimal Navigation */}
-          <nav aria-label="Primary sections" className="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-300">
+          <nav aria-label="Primary sections" className="hidden md:flex items-center gap-6 text-sm font-medium text-zinc-300">
+            <a
+              href="#wall-system-overview"
+              onClick={(e) => smoothScrollToSection(e, 'wall-system-overview')}
+              className="hover:text-white transition"
+            >
+              Wall System
+            </a>
             <a
               href="#catalog-collections"
               onClick={(e) => smoothScrollToSection(e, 'catalog-collections')}
               className="hover:text-white transition"
             >
-              Collections
+              Products
             </a>
             <a
-              href="#why-additive-heading"
-              onClick={(e) => smoothScrollToSection(e, 'why-additive-heading')}
+              href="#our-approach"
+              onClick={(e) => smoothScrollToSection(e, 'our-approach')}
               className="hover:text-white transition"
             >
-              Craft
+              Our Approach
             </a>
+            <a
+              href="#faq"
+              onClick={(e) => smoothScrollToSection(e, 'faq')}
+              className="hover:text-white transition"
+            >
+              FAQ
+            </a>
+            <button
+              type="button"
+              onClick={() => navigateToPolicyPage('contact')}
+              className="hover:text-white transition cursor-pointer"
+            >
+              Contact
+            </button>
           </nav>
 
           {/* Actions */}
@@ -998,29 +1016,15 @@ export function App() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
               {/* Left Column: Pill Badge, Editorial Serif Headline, Snappy Copy & CTAs */}
               <div className="lg:col-span-6 space-y-6">
-                {/* Live Batch Status Pill */}
+                {/* Modular Wall System Pill */}
                 <a
-                  href="#catalog-collections"
-                  onClick={(e) => smoothScrollToSection(e, 'catalog-collections')}
-                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/12 bg-white/[0.03] hover:bg-white/[0.06] text-xs font-medium text-zinc-300 transition"
+                  href="#wall-system-overview"
+                  onClick={(e) => smoothScrollToSection(e, 'wall-system-overview')}
+                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-amber-400/25 bg-amber-400/[0.06] hover:bg-amber-400/[0.1] text-xs font-medium text-amber-200 transition"
                 >
-                  {queueStatus.state === 'paused' ? (
-                    <>
-                      <span className="w-1.5 h-1.5 rounded-full bg-rose-400" aria-hidden="true" />
-                      <span>Workshop queue paused · Reopens tomorrow</span>
-                    </>
-                  ) : queueStatus.state === 'overflow_24h' ? (
-                    <>
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" aria-hidden="true" />
-                      <span>Today&apos;s batch full · Tomorrow&apos;s queue (+24h)</span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
-                      <span>Today&apos;s batch open · {queueStatus.batch1Count}/{queueStatus.batch1Cap} slots · 48h dispatch</span>
-                    </>
-                  )}
-                  <ChevronRight className="w-3.5 h-3.5 text-zinc-500" aria-hidden="true" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400" aria-hidden="true" />
+                  <span>Forma Modular Wall System · Built for DeWalt 20V MAX</span>
+                  <ChevronRight className="w-3.5 h-3.5 text-amber-400/80" aria-hidden="true" />
                 </a>
 
                 <div className="space-y-4">
@@ -1028,30 +1032,30 @@ export function App() {
                     id="hero-heading"
                     className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.06] text-white"
                   >
-                    Precision prints,
-                    <span className="block text-zinc-300">built to solve</span>
+                    A better organized
+                    <span className="block text-zinc-300">workshop starts here.</span>
                   </h1>
                   <p className="text-zinc-400 text-base sm:text-lg max-w-lg leading-relaxed">
-                    Functional 3D prints solving your everyday household organization, workshop station, gaming, and travel comfort needs.
+                    Purpose-built modular storage for your tools, workspace, and the way you work. Build your wall organization system one piece at a time with Forma.
                   </p>
                 </div>
 
                 {/* Clean CTAs */}
                 <div className="flex flex-wrap items-center gap-5 pt-1">
                   <a
-                    href="#catalog-collections"
-                    onClick={(e) => smoothScrollToSection(e, 'catalog-collections')}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white border border-white/15 font-medium text-sm shadow-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                    href="#wall-system-overview"
+                    onClick={(e) => smoothScrollToSection(e, 'wall-system-overview')}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white border border-white/15 font-medium text-sm shadow-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                   >
-                    <span>Explore catalog</span>
+                    <span>Explore the System</span>
                   </a>
 
                   <a
-                    href="#why-additive-heading"
-                    onClick={(e) => smoothScrollToSection(e, 'why-additive-heading')}
+                    href="#our-approach"
+                    onClick={(e) => smoothScrollToSection(e, 'our-approach')}
                     className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-400 hover:text-white transition"
                   >
-                    <span>How it&apos;s made</span>
+                    <span>Discover Forma</span>
                   </a>
                 </div>
               </div>
@@ -1064,48 +1068,199 @@ export function App() {
           </div>
         </section>
 
-        {/* Full-Width 4-Pillar Engineering & Trust Stripe Directly Below Hero */}
+        {/* Value Proposition Section Directly Below Hero */}
         <section
-          aria-label="Engineering guarantees and customer trust"
-          className="w-full bg-zinc-100/90 dark:bg-zinc-900 border-b border-zinc-200/90 dark:border-zinc-800 relative overflow-hidden py-8 sm:py-10 mb-8 shadow-xs dark:shadow-inner transition-colors duration-200"
+          aria-labelledby="value-prop-heading"
+          className="w-full bg-zinc-100/90 dark:bg-zinc-900 border-b border-zinc-200/90 dark:border-zinc-800 relative overflow-hidden py-10 sm:py-12 mb-8 shadow-xs dark:shadow-inner transition-colors duration-200"
         >
           {/* Subtle Industrial Background Grid & Radial Glow */}
           <div
             className="absolute inset-0 opacity-25 dark:opacity-15 bg-[radial-gradient(#0891b2_1px,transparent_1px)] dark:bg-[radial-gradient(#06b6d4_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none"
             aria-hidden="true"
           />
-          <div className="absolute -top-12 left-1/4 w-72 h-36 bg-cyan-400/10 dark:bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
-          <div className="absolute -bottom-12 right-1/4 w-72 h-36 bg-purple-400/10 dark:bg-purple-500/10 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
+          <div className="absolute -top-12 left-1/4 w-72 h-36 bg-amber-400/10 dark:bg-amber-500/10 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
+          <div className="absolute -bottom-12 right-1/4 w-72 h-36 bg-cyan-400/10 dark:bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
 
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10 space-y-6">
+            <div className="text-center max-w-2xl mx-auto">
+              <h2 id="value-prop-heading" className="text-2xl sm:text-3xl font-black tracking-tight text-zinc-900 dark:text-white">
+                Designed around the way you work.
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               <InteractiveTiltCard
-                accent="cyan"
-                icon={<ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />}
-                title="Fit-tested"
-                description="Test-fit on real hardware before shipping."
+                accent="amber"
+                icon={<Layers className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />}
+                title="Modular by Design"
+                description="Start with a small setup and expand your organization system as your workshop grows."
               />
               <InteractiveTiltCard
-                accent="fuchsia"
-                icon={<Layers className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />}
-                title="Strong Materials"
-                description="From desk docks to 75°C heat-resistant mounts."
+                accent="cyan"
+                icon={<Wrench className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />}
+                title="Purpose-Built Storage"
+                description="Tool-specific holders designed around real tools, not generic storage solutions."
               />
               <InteractiveTiltCard
                 accent="violet"
-                icon={<Gauge className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />}
-                title="Quality over Quantity"
-                description="Limited daily batches. Zero backorders."
-              />
-              <InteractiveTiltCard
-                accent="amber"
-                icon={<HeartHandshake className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />}
-                title="Direct to Maker"
-                description="Talk straight to the person who printed it."
+                icon={<ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />}
+                title="Thoughtful Engineering"
+                description="Clean design, practical mounting, and a consistent attachment system across the Forma ecosystem."
               />
             </div>
           </div>
         </section>
+
+        {/* ======================================================== */}
+        {/* PRODUCT SYSTEM INTRODUCTION: ONE SYSTEM. ROOM TO GROW.   */}
+        {/* ======================================================== */}
+        <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 pb-8">
+          <section
+            id="wall-system-overview"
+            aria-labelledby="wall-system-heading"
+            className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 sm:p-10 lg:p-12 space-y-8 shadow-xs"
+          >
+            <div className="max-w-3xl space-y-3">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-bold tracking-wider uppercase">
+                Forma Modular Wall System
+              </span>
+              <h2 id="wall-system-heading" className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-zinc-900 dark:text-white leading-tight">
+                One system. Room to grow.
+              </h2>
+              <p className="text-base sm:text-lg text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                Forma brings your workshop organization together through a consistent modular wall system. Independently mounted panels create a flexible foundation for tool-specific holders and accessories. Start with the space you have. Add to it when you need more.
+              </p>
+            </div>
+
+            {/* 4-Part Architecture Breakdown */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 p-5 space-y-2">
+                <span className="text-[11px] font-bold tracking-widest uppercase text-amber-600 dark:text-amber-400">
+                  01 · Base Panels
+                </span>
+                <h3 className="text-base font-bold text-zinc-900 dark:text-white">
+                  Independent Square Panels
+                </h3>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                  Matte charcoal panels with slightly rounded corners, ~1/2&quot; wall clearance, and no physical connections between adjacent panels.
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 p-5 space-y-2">
+                <span className="text-[11px] font-bold tracking-widest uppercase text-cyan-600 dark:text-cyan-400">
+                  02 · Mounting Hardware
+                </span>
+                <h3 className="text-base font-bold text-zinc-900 dark:text-white">
+                  Wall-Mounted Foundation
+                </h3>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                  Supplied structural mounting hardware engineered for reliable wall installation. Final specs are currently in validation.
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 p-5 space-y-2">
+                <span className="text-[11px] font-bold tracking-widest uppercase text-violet-600 dark:text-violet-400">
+                  03 · Attachments
+                </span>
+                <h3 className="text-base font-bold text-zinc-900 dark:text-white">
+                  Standardized Interface
+                </h3>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                  Tool-specific holders designed for compatible DeWalt 20V MAX tools share one consistent attachment interface.
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 p-5 space-y-2">
+                <span className="text-[11px] font-bold tracking-widest uppercase text-emerald-600 dark:text-emerald-400">
+                  04 · Wall Layouts
+                </span>
+                <h3 className="text-base font-bold text-zinc-900 dark:text-white">
+                  Coordinated Expansion
+                </h3>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                  Arrange panels side-by-side in any layout and add individual panels or holders over time as your workshop grows.
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        {/* ======================================================== */}
+        {/* STARTER KITS & EXPANSION ARCHITECTURE                    */}
+        {/* ======================================================== */}
+        <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 pb-8">
+          <section
+            id="starter-kits"
+            aria-labelledby="starter-kits-heading"
+            className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 sm:p-10 lg:p-12 space-y-8 shadow-xs"
+          >
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div className="max-w-2xl space-y-2">
+                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-bold tracking-wider uppercase">
+                  Wall System Kits · In Development
+                </span>
+                <h2 id="starter-kits-heading" className="text-3xl sm:text-4xl font-black tracking-tight text-zinc-900 dark:text-white">
+                  Start with the space you have.
+                </h2>
+                <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400">
+                  Begin with a 4-panel Small kit or outfit a full wall. Every kit includes independent base panels, required structural mounting hardware, and two spare non-structural attachment components.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsFeedbackOpen(true)}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 text-xs font-bold hover:opacity-90 transition cursor-pointer shrink-0"
+              >
+                <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Request Kit Updates</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {[
+                { size: 'Small', panels: '4 Panels', note: 'Compact starter footprint for drills and daily drivers.' },
+                { size: 'Medium', panels: '6 Panels', note: 'Balanced wall setup for core tools and batteries.' },
+                { size: 'Large', panels: '8 Panels', note: 'Full workbench span with room for saws and chargers.' },
+                { size: 'Extra Large', panels: '12 Panels', note: 'Dedicated workshop wall for complete tool ecosystems.' },
+              ].map((kit) => (
+                <div
+                  key={kit.size}
+                  className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 p-5 flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-lg font-extrabold text-zinc-900 dark:text-white">{kit.size}</span>
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                        {kit.panels}
+                      </span>
+                    </div>
+                    <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">{kit.note}</p>
+                    <ul className="text-[11px] text-zinc-500 dark:text-zinc-400 space-y-1 pt-1">
+                      <li>• {kit.panels.toLowerCase()} (independent mount)</li>
+                      <li>• Required wall mounting hardware</li>
+                      <li>• 2 spare non-structural attachment parts</li>
+                    </ul>
+                  </div>
+                  <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+                    <span className="text-[11px] font-semibold text-zinc-500">Pricing TBA</span>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+                      In Development
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/40 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-600 dark:text-zinc-400">
+              <span>
+                <strong className="text-zinc-900 dark:text-white">Planned Expansion Products:</strong> Individual base panels, multi-panel expansion packs, individual tool holders, and accessory storage.
+              </span>
+              <span className="text-[11px] text-zinc-500 shrink-0">
+                Specs &amp; pricing finalized post-validation
+              </span>
+            </div>
+          </section>
+        </div>
 
         {/* ======================================================== */}
         {/* THEMED CATALOG COLLECTIONS SECTION WRAPPER               */}
@@ -1143,10 +1298,10 @@ export function App() {
                     id="catalog-collections-heading"
                     className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-zinc-900 dark:text-white"
                   >
-                    Catalog collections
+                    Tool-Specific Attachments &amp; Catalog
                   </h2>
                   <p className="mt-1 text-base sm:text-lg text-zinc-600 dark:text-zinc-300 font-medium">
-                    Explore items by collection
+                    Purpose-built storage designed for compatible DeWalt 20V MAX tools and workshop organization.
                   </p>
                 </div>
 
@@ -1154,7 +1309,7 @@ export function App() {
                   <span className="font-semibold text-zinc-800 dark:text-zinc-200">
                     {filteredProducts.length} items
                   </span>{' '}
-                  available in {activeCollection} • Sliced on demand
+                  in {activeCollection === 'Workshop' ? 'DeWalt 20V MAX' : activeCollection}
                 </div>
               </div>
 
@@ -1539,142 +1694,124 @@ export function App() {
                   </div>
                 )}
               </div>
+
+              {/* Upcoming DeWalt 20V MAX Attachment Categories (In Development) */}
+              {activeCollection === 'Workshop' && (
+                <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/70 p-5 sm:p-6 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
+                        Upcoming DeWalt 20V MAX Wall Attachments
+                      </h3>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                        Currently in prototyping and physical tool-fit validation for the Forma Modular Wall System.
+                      </p>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 self-start sm:self-auto">
+                      In Development
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                    {[
+                      'Drill & Impact Driver Storage',
+                      'Jigsaw Holders',
+                      'Oscillating Multi-Tool Holders',
+                      'Orbital Sander Holders',
+                      'Circular Saw Storage',
+                      'Reciprocating Saw Holders',
+                      'Battery & Charger Organization',
+                      'Tool Accessory Storage',
+                    ].map((cat) => (
+                      <div
+                        key={cat}
+                        className="px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 text-zinc-700 dark:text-zinc-300 font-medium flex items-center justify-between gap-2"
+                      >
+                        <span className="truncate">{cat}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </section>
         </div>
 
         {/* ======================================================== */}
-        {/* 2x2 BENTO GRID: SOLO MAKER & ADDITIVE CRAFT              */}
+        {/* BRAND STORY (OUR APPROACH) & FAQ                         */}
         {/* ======================================================== */}
-        <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 pb-8">
-          <section aria-labelledby="why-additive-heading" className="space-y-8 py-6">
-            {/* Section Header */}
-            <div className="text-center max-w-2xl mx-auto space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-500 dark:text-cyan-400 text-xs font-semibold tracking-wider uppercase">
-                <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                Workshop Craft
-              </div>
-              <h2 id="why-additive-heading" className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-zinc-900 dark:text-white leading-tight">
-                Made by a maker. Not a factory.
+        <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 pb-8 space-y-8">
+          <section
+            id="our-approach"
+            aria-labelledby="our-approach-heading"
+            className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 sm:p-10 lg:p-12 shadow-xs"
+          >
+            <div className="max-w-3xl space-y-4">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 text-xs font-bold tracking-wider uppercase">
+                Our Approach
+              </span>
+              <h2 id="our-approach-heading" className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-zinc-900 dark:text-white leading-tight">
+                Good design belongs in the workshop.
               </h2>
-              <p className="text-base text-zinc-600 dark:text-zinc-400">
-                Small-batch precision without mass-molding compromises.
-              </p>
+              <div className="space-y-3 text-base text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                <p>
+                  A workshop should be more than a place to keep your tools. It should be a space that helps you work better.
+                </p>
+                <p>
+                  Forma was created around a simple idea: functional products can also be thoughtfully designed. We develop practical, modular organization solutions that bring order, accessibility, and intention to the modern workshop.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section
+            id="faq"
+            aria-labelledby="faq-heading"
+            className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 sm:p-10 lg:p-12 space-y-6 shadow-xs"
+          >
+            <div className="space-y-2">
+              <span className="text-xs font-bold tracking-widest uppercase text-cyan-600 dark:text-cyan-400">
+                Frequently Asked Questions
+              </span>
+              <h2 id="faq-heading" className="text-2xl sm:text-3xl font-black tracking-tight text-zinc-900 dark:text-white">
+                Common questions about Forma
+              </h2>
             </div>
 
-            {/* Compact 2x2 Bento Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {/* Bento 1: Micro-Precision */}
-              <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 sm:p-8 shadow-xs hover:border-cyan-500/50 transition flex flex-col justify-between gap-5">
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-4">
-                    <span className="text-xs font-bold tracking-widest uppercase text-cyan-500 dark:text-cyan-400">
-                      01 · Precision
-                    </span>
-                    <span className="text-2xl sm:text-3xl font-black tracking-tight text-cyan-500">
-                      ±0.15mm
-                    </span>
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">
-                    Hand-verified fit. <span className="text-cyan-500 dark:text-cyan-400">Zero wobble.</span>
-                  </h3>
-                  <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                    Every mount and dock is sliced, printed, and gauge-checked against real hardware.
-                  </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {[
+                {
+                  q: 'What is the Forma Wall System?',
+                  a: 'A modular wall-mounted organization system built around independent panels and interchangeable tool-specific attachments.',
+                },
+                {
+                  q: 'Do the panels connect to one another?',
+                  a: 'No. Each panel mounts independently to the wall. Panels can be arranged alongside one another to create larger storage configurations.',
+                },
+                {
+                  q: 'Can I expand my system later?',
+                  a: 'Yes. The system is designed to expand through additional panels and compatible tool-specific attachments.',
+                },
+                {
+                  q: 'What tools are supported?',
+                  a: 'Forma is initially developing storage products for selected DeWalt 20V MAX tools. Compatibility will be specified by tool model.',
+                },
+                {
+                  q: 'Do I need to purchase a complete kit?',
+                  a: 'The starter kits provide an easy way to begin. Individual panels and expansion products are intended to allow customers to grow their systems over time.',
+                },
+                {
+                  q: 'Is Forma affiliated with DeWalt?',
+                  a: 'No. Forma is an independent aftermarket product brand.',
+                },
+              ].map((item) => (
+                <div
+                  key={item.q}
+                  className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 p-5 space-y-1.5"
+                >
+                  <h3 className="text-sm font-bold text-zinc-900 dark:text-white">{item.q}</h3>
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">{item.a}</p>
                 </div>
-                <div className="flex flex-wrap gap-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                  <span className="px-3 py-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
-                    ✓ Snap Detents
-                  </span>
-                  <span className="px-3 py-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
-                    ✓ Gauge-Checked
-                  </span>
-                </div>
-              </div>
-
-              {/* Bento 2: Capacity Protection */}
-              <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 sm:p-8 shadow-xs hover:border-pink-500/50 transition flex flex-col justify-between gap-5">
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-4">
-                    <span className="text-xs font-bold tracking-widest uppercase text-pink-500 dark:text-pink-400">
-                      02 · Capacity
-                    </span>
-                    <span className="text-2xl sm:text-3xl font-black tracking-tight text-pink-500">
-                      48h
-                    </span>
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">
-                    Capped queue. <span className="text-pink-500 dark:text-pink-400">Zero backorders.</span>
-                  </h3>
-                  <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                    Orders pause automatically at capacity so every batch ships within 48 hours.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                  <span className="px-3 py-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
-                    ✓ 48h Turnaround
-                  </span>
-                  <span className="px-3 py-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
-                    ✓ Small Batches
-                  </span>
-                </div>
-              </div>
-
-              {/* Bento 3: Polymer Science */}
-              <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 sm:p-8 shadow-xs hover:border-purple-500/50 transition flex flex-col justify-between gap-5">
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-4">
-                    <span className="text-xs font-bold tracking-widest uppercase text-purple-500 dark:text-purple-400">
-                      03 · Materials
-                    </span>
-                    <span className="text-2xl sm:text-3xl font-black tracking-tight text-purple-500">
-                      75°C
-                    </span>
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">
-                    Engineered polymers. <span className="text-purple-500 dark:text-purple-400">Built for load.</span>
-                  </h3>
-                  <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                    PLA for desks, impact-tough PLA+ for daily gear, and 75°C PETG for cars and garages.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                  <span className="px-3 py-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
-                    ✓ 3x Impact PLA+
-                  </span>
-                  <span className="px-3 py-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
-                    ✓ 75°C PETG
-                  </span>
-                </div>
-              </div>
-
-              {/* Bento 4: Direct Craftsmanship */}
-              <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 sm:p-8 shadow-xs hover:border-emerald-500/50 transition flex flex-col justify-between gap-5">
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-4">
-                    <span className="text-xs font-bold tracking-widest uppercase text-emerald-500 dark:text-emerald-400">
-                      04 · Support
-                    </span>
-                    <span className="text-2xl sm:text-3xl font-black tracking-tight text-emerald-500">
-                      1 : 1
-                    </span>
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">
-                    Direct to the maker. <span className="text-emerald-500 dark:text-emerald-400">Zero bots.</span>
-                  </h3>
-                  <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                    Need a tolerance tweak or custom mount? Message the person who designed and printed it.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                  <span className="px-3 py-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
-                    ✓ Direct Support
-                  </span>
-                  <span className="px-3 py-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
-                    ✓ Custom Tweaks
-                  </span>
-                </div>
-              </div>
+              ))}
             </div>
           </section>
         </div>
@@ -1683,13 +1820,13 @@ export function App() {
       {/* Footer */}
       <footer className="mt-16 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-zinc-500 dark:text-zinc-400">
-          <div className="space-y-1">
+          <div className="space-y-1 max-w-xl">
             <Logo size="sm" showTagline={false} />
             <p className="mt-1 font-medium text-zinc-700 dark:text-zinc-300">
-              Independent solo additive workshop operated with pride in the USA. Designed, printed, calibrated, and packed by Luca.
+              Forma — Modular workshop organization systems, beginning with purpose-built storage for compatible DeWalt 20V MAX tools.
             </p>
             <p className="text-[11px] text-zinc-400 dark:text-zinc-500">
-              Not affiliated with Dyson Ltd. Dyson, V8, V10, V11, V12, V15, and Gen5detect are registered trademarks of Dyson Ltd.
+              Forma is an independent brand and is not affiliated with, endorsed by, or sponsored by DEWALT. DEWALT and related trademarks are the property of their respective owners.
             </p>
           </div>
 

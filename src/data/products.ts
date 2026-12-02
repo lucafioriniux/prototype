@@ -10,29 +10,29 @@ export interface CollectionInfo {
 
 export const COLLECTIONS: CollectionInfo[] = [
   {
-    id: 'Household',
-    label: 'Household',
-    headline: 'Home & Living Systems',
-    description: 'Thoughtful functional organizers, modular mounts, and precision Dyson accessories.',
-    subCollectionName: 'Household Essentials',
+    id: 'Workshop',
+    label: 'DeWalt 20V MAX',
+    headline: 'Purpose-Built DeWalt 20V MAX Storage',
+    description: 'Modular wall attachments, battery docks, and jobsite organizers designed for compatible DeWalt 20V MAX tools.',
   },
   {
-    id: 'Workshop',
-    label: 'Workshop',
-    headline: 'Rugged Workshop & Tool Organizers',
-    description: 'Heavy-duty cordless tool battery wall docks, magnetic driver carousels, and airtight vac couplers.',
+    id: 'Household',
+    label: 'Household',
+    headline: 'Home & Utility Wall Storage',
+    description: 'Clean wall-mounted docks and modular organizers for everyday home tools and appliances.',
+    subCollectionName: 'Household Essentials',
   },
   {
     id: 'Gaming',
     label: 'Gaming',
-    headline: 'Ergonomic Battlestation Accessories',
-    description: 'Under-desk stealth controller cradles, headphone rests, and low-friction cable anchors.',
+    headline: 'Desk & Peripheral Organization',
+    description: 'Under-desk stealth cradles, headset rests, and low-profile cable anchors.',
   },
   {
     id: 'Travel',
     label: 'Travel',
-    headline: 'Automotive & Travel Systems',
-    description: 'Heat-resistant 75°C PETG MagSafe vent mounts, modular console dividers, and visor cradles.',
+    headline: 'Vehicle & Mobile Storage',
+    description: 'Low-profile cockpit mounts and modular center console organizers.',
   },
 ]
 
