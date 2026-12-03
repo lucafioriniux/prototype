@@ -151,6 +151,30 @@ const BASELINE_REVIEWS: Record<string, ProductReview[]> = {
       verified: true,
     },
   ],
+  'single-modular-wall-panel': [
+    {
+      id: 'rev-single-panel-1',
+      productId: 'single-modular-wall-panel',
+      author: 'Derek S.',
+      rating: 5,
+      title: 'Seamless add-on next to my 4-panel starter kit',
+      comment: 'Picked up two single panels to expand above my drill press. Color, slot spacing, and 1/2" wall standoff match my original kit identically.',
+      configSummary: 'Matte Black',
+      createdAt: '2026-11-30T16:10:00Z',
+      verified: true,
+    },
+    {
+      id: 'rev-single-panel-2',
+      productId: 'single-modular-wall-panel',
+      author: 'Alyssa V.',
+      rating: 5,
+      title: 'Perfect for a compact charging nook',
+      comment: 'Mounted one panel right beside my workbench outlet for a DeWalt charger and two batteries. Standoff hardware was included and went up in 5 minutes.',
+      configSummary: 'Matte Black',
+      createdAt: '2026-12-01T11:25:00Z',
+      verified: true,
+    },
+  ],
 }
 
 export function loadUserReviews(): ProductReview[] {

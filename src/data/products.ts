@@ -239,6 +239,38 @@ export const PRODUCTS: Product[] = [
       'products/gallery-workshop-lifestyle.jpg',
     ],
   },
+  {
+    id: 'single-modular-wall-panel',
+    sku: 'FM-PANEL-1',
+    name: 'Single Modular Wall Base Panel',
+    collection: 'Workshop',
+    category: 'Wall System Expansion',
+    basePrice: 14.5,
+    rating: 4.95,
+    reviewsCount: 15,
+    summary: 'Individual square base panel with slightly rounded corners, ~1/2" wall clearance, and required structural mounting hardware to expand any Forma wall setup.',
+    description: 'Expand your Forma modular tool wall one panel at a time. Each individual square base panel mounts independently to drywall or studs with ~1/2" standoff clearance and uses the standardized Forma attachment interface for all DeWalt 20V MAX holders and accessories. Includes required structural wall mounting hardware.',
+    compatibleModels: ['DeWalt 20V MAX Ecosystem', '1 Independent Base Panel', 'Drywall & Stud Mounting'],
+    printSpecs: {
+      weightGrams: 190,
+      printTimeMinutes: 110,
+      layerHeightMm: 0.2,
+      recommendedMaterial: 'PETG',
+    },
+    badge: 'Expansion Panel',
+    features: [
+      '1 independently mounted square base panel (no inter-panel joints)',
+      'Clean matte finish with slightly rounded corners and ~1/2" wall clearance',
+      'Standardized attachment interface compatible with all Forma DeWalt holders',
+      'Includes required structural wall mounting hardware & standoffs',
+    ],
+    iconType: 'grid',
+    imageUrl: 'products/single-wall-panel.jpg',
+    images: [
+      'products/single-wall-panel.jpg',
+      'system/wall-system-small.jpg',
+    ],
+  },
 ]
 
 export const WALL_SYSTEM_KITS: Product[] = [
