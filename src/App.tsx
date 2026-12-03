@@ -737,10 +737,41 @@ export function App() {
     { id: 'home', label: 'Home Essentials' },
   ] as const
 
+  // Workshop / DeWalt catalog categories
+  const WORKSHOP_CATEGORIES = [
+    { id: 'all', label: 'All Items' },
+    { id: 'battery', label: 'Battery Holders' },
+    { id: 'tool-specific', label: 'Tool-Specific' },
+    { id: 'wall-panels', label: 'Wall Panels' },
+    { id: 'misc', label: 'Miscellaneous' },
+  ] as const
+
+  const matchesWorkshopCategory = (product: Product, categoryId: string): boolean => {
+    if (categoryId === 'all') return true
+    if (categoryId === 'battery') return product.category === 'Battery & Charger Storage'
+    if (categoryId === 'tool-specific') return product.category === 'Power Tool Add-Ons'
+    if (categoryId === 'wall-panels') return product.category === 'Wall System Expansion'
+    if (categoryId === 'misc') {
+      return (
+        product.category !== 'Battery & Charger Storage' &&
+        product.category !== 'Power Tool Add-Ons' &&
+        product.category !== 'Wall System Expansion'
+      )
+    }
+    return true
+  }
+
   // Filter products by active collection
   const collectionProducts = catalogProducts.filter((p) => p.collection === activeCollection && p.active !== false)
 
   const filteredProducts = collectionProducts.filter(product => {
+    // Workshop category filtering
+    if (activeCollection === 'Workshop') {
+      if (!matchesWorkshopCategory(product, selectedSubcategory)) {
+        return false
+      }
+    }
+
     // Household subcategory filtering
     if (activeCollection === 'Household') {
       if (selectedSubcategory === 'dyson' && product.subCollection !== 'Dyson Precision') {
@@ -1500,6 +1531,36 @@ export function App() {
                     </div>
                   </div>
                 </div>
+
+                {/* Category Row: Rendered when Workshop is active */}
+                {activeCollection === 'Workshop' && (
+                  <div className="pt-3 border-t border-zinc-200/60 dark:border-zinc-800/80 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none" role="tablist" aria-label="Workshop product categories">
+                      <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider hidden sm:inline mr-1">
+                        Category:
+                      </span>
+                      {WORKSHOP_CATEGORIES.map((cat) => {
+                        const isActive = selectedSubcategory === cat.id
+                        const count = collectionProducts.filter((p) => matchesWorkshopCategory(p, cat.id)).length
+                        return (
+                          <button
+                            key={cat.id}
+                            role="tab"
+                            aria-selected={isActive}
+                            onClick={() => setSelectedSubcategory(cat.id)}
+                            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
+                              isActive
+                                ? activeTheme.categoryActive
+                                : 'bg-zinc-100 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
+                            }`}
+                          >
+                            {cat.label} ({count})
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 {/* Subcategory Row: Rendered when Household is active */}
                 {activeCollection === 'Household' && (
