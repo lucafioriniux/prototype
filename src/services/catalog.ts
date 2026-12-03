@@ -205,7 +205,9 @@ export async function fetchStorefrontProducts(): Promise<Product[]> {
     if (!res.ok) return PRODUCTS
     const data = await res.json()
     if (data?.configured && Array.isArray(data.products) && data.products.length > 0) {
-      return data.products
+      const remoteIds = new Set((data.products as Product[]).map((p) => p.id))
+      const localOnly = PRODUCTS.filter((p) => !remoteIds.has(p.id))
+      return [...(data.products as Product[]), ...localOnly]
     }
     return PRODUCTS
   } catch {
