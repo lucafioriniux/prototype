@@ -1804,7 +1804,11 @@ export function App() {
                           <div className="p-5 pt-3 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between gap-3">
                             <div>
                               <span className="text-[10px] text-zinc-500 uppercase font-semibold block">
-                                {ENABLE_CUSTOMIZER ? 'Base Price' : 'Price'}
+                                {product.category === 'Battery & Charger Storage'
+                                  ? 'Draft Price'
+                                  : ENABLE_CUSTOMIZER
+                                  ? 'Base Price'
+                                  : 'Price'}
                               </span>
                               <span className="text-lg font-extrabold text-zinc-900 dark:text-white">
                                 ${product.basePrice.toFixed(2)}
@@ -2216,7 +2220,9 @@ export function App() {
                                 ${quickViewProduct.basePrice.toFixed(2)}
                               </span>
                               <span className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
-                                {ENABLE_CUSTOMIZER
+                                {quickViewProduct.category === 'Battery & Charger Storage'
+                                  ? 'Draft catalog pricing • In development (fitment & load testing pending)'
+                                  : ENABLE_CUSTOMIZER
                                   ? 'Base price • Choose color, environment & strength next'
                                   : 'Standard workshop specification • Ready to order'}
                               </span>
@@ -2224,13 +2230,33 @@ export function App() {
 
                             {/* Full Description */}
                             <div className="space-y-2">
-                              <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                                Product Overview
-                              </h4>
+                              <div className="flex items-center justify-between gap-2">
+                                <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                  Product Overview
+                                </h4>
+                                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
+                                  {quickViewProduct.category}
+                                </span>
+                              </div>
                               <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed">
                                 {quickViewProduct.description}
                               </p>
                             </div>
+
+                            {/* Dual Mounting & Legal Compatibility Disclaimer for Battery Storage */}
+                            {quickViewProduct.category === 'Battery & Charger Storage' && (
+                              <div className="space-y-2.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/50 p-4 text-xs text-zinc-600 dark:text-zinc-400">
+                                <p className="font-bold text-zinc-900 dark:text-white">
+                                  Dual Mounting Architecture (Wall + Forma Panel)
+                                </p>
+                                <p>
+                                  Supports both <strong className="text-zinc-800 dark:text-zinc-200">Forma Modular Wall System</strong> attachment and <strong className="text-zinc-800 dark:text-zinc-200">direct wall screw mounting</strong> out of the box—no separate panel required. Batteries are not included; for battery storage only (not charging or power delivery).
+                                </p>
+                                <p className="text-[11px] text-zinc-500 dark:text-zinc-500 pt-1 border-t border-zinc-200/80 dark:border-zinc-800">
+                                  Forma is an independent aftermarket brand and is not affiliated with, endorsed by, or sponsored by DEWALT. DEWALT and related trademarks are the property of their respective owners.
+                                </p>
+                              </div>
+                            )}
 
                             {/* DeWalt Color Selector in Quick View (for individual catalog items) */}
                             {quickViewProduct.category !== 'Wall System Kits' && (
